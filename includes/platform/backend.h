@@ -19,4 +19,4 @@ wchar_t* Backend_ExctractFilePath(IShellItem* pItem);
 IShellItem* Backend_DeployDialogSelector(IFileOpenDialog* pDlg);
 
 wchar_t GetLetterKey(WPARAM wParam);
-BOOL GrowCapacity(void** ppArray, int* actualCapacity, size_t elementSize);
+BOOL SafeFread(void* buffer, size_t bufferSize, size_t elementSize, size_t elementCount, FILE* stream, size_t* actualElementsRead);

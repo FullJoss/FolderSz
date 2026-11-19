@@ -136,22 +136,53 @@ IShellItem* Backend_DeployDialogSelector(IFileOpenDialog* pDlg) {
     return pItem;
 }
 
-BOOL GrowCapacity(void** ppArray, int* actualCapacity, size_t elementSize) {
-    int newCapacity = (*actualCapacity * 2) + 1;
+BOOL SafeFread(void* buffer, size_t bufferSize, size_t elementSize, size_t elementCount, FILE* stream, size_t* actualElementsRead) {
+    if (actualElementsRead != NULL) {
+        *actualElementsRead = 0;
+    }
 
-    void* tmp = realloc(*ppArray, newCapacity * elementSize);
-
-    if (!tmp) {
-        perror("Error realocation");
+    if (buffer == NULL || stream == NULL) {
         return FALSE;
     }
 
+    if (elementSize == 0 || elementCount == 0) {
+        return TRUE;
+    }
 
-    *actualCapacity = newCapacity;
-    *ppArray = tmp;
+    if (elementCount > SIZE_MAX / elementSize) {
+        return FALSE;
+    }
 
-    return TRUE;
+    size_t totalBytesToRead = elementSize * elementCount;
+
+    if (totalBytesToRead > bufferSize) {
+        return FALSE;
+    }
+
+    clearerr(stream);
+    errno = 0;
+
+    size_t elementsRead = fread(buffer, elementSize, elementCount, stream);
+
+    if (actualElementsRead != NULL) {
+        *actualElementsRead = elementsRead;
+    }
+
+    if (elementsRead == elementCount) {
+        return TRUE;
+    }
+
+    if (ferror(stream)) {
+        return FALSE;
+    }
+
+    if (feof(stream)) {
+        return FALSE;
+    }
+
+    return FALSE;
 }
+
 
 SHELLEXECUTEINFOW GetShellExecInfo(HWND hwnd, wchar_t* filepath) {
     SHELLEXECUTEINFOW sei = { 0 };

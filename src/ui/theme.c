@@ -186,7 +186,7 @@ static inline void FillVarColorLight() {
 
     g_colors[IC_WINDOW_COLOR] = RGB(255, 255, 255);
     g_colors[IC_BTN_BACKGROUND] = RGB(245, 245, 247); 
-    g_colors[IC_BTN_HOVER] = RGB(230, 230, 240);
+    g_colors[IC_BTN_HOVER] = RGB(240, 240, 250);
     g_colors[IC_BTN_CLICK] = RGB(225, 225, 230); 
     g_colors[IC_BTN_BORDER] = RGB(220, 220, 225); 
     g_colors[IC_BTN_HOVER_BORDER] = RGB(0, 125, 237);

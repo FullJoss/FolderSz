@@ -10,3 +10,5 @@ compiler.bat
 *.bin
 *.dat
 *.cache
+*.vcxproj.user
+*.user

@@ -12,6 +12,7 @@
 #include "dialog.h"
 #include "feature.h"
 #include <string.h>
+#include "backend.h"
 
 #define CACHE_FILE_NAME L"FolderSz.cache"
 #define REFRESH_TIME_SECOND 0.5
@@ -30,7 +31,7 @@ static wchar_t g_PathBuffer[32768];
 
 static unsigned int iteration_tracker = 0;
 
-static inline void ReadCacheBinaryFile(wchar_t* filename);
+static inline BOOL ReadCacheBinaryFile(wchar_t* filename);
 static inline void DecompressTable(CacheEntry* buffer);
 static inline CacheEntry* CompressTable();
 static inline AddJokerPathForWin32(size_t lenPath);
@@ -51,13 +52,30 @@ void SaveCache(void)
     FILE *f = NULL;
     if (_wfopen_s(&f, CACHE_FILE_NAME, L"wb") == 0 && f != NULL)
     {
-        fwrite(g_CacheBitTable, sizeof(unsigned int), MAX_BITMASK_ENTRIES, f);
-        fwrite(&g_NbCacheEntries, sizeof(unsigned int), 1, f);
-        fwrite(bufferRAM, sizeof(CacheEntry), g_NbCacheEntries, f);
+        size_t writeCount = 0;
+        writeCount = fwrite(g_CacheBitTable, sizeof(unsigned int), MAX_BITMASK_ENTRIES, f);
+        if (writeCount != MAX_BITMASK_ENTRIES)
+            goto clean_corrupt_cache;
+
+        writeCount = fwrite(&g_NbCacheEntries, sizeof(unsigned int), 1, f);
+        if (writeCount != 1)
+            goto clean_corrupt_cache;
+
+        writeCount = fwrite(bufferRAM, sizeof(CacheEntry), g_NbCacheEntries, f);
+        if (writeCount != g_NbCacheEntries)
+            goto clean_corrupt_cache;
+
         fclose(f);
     }
 
     free(bufferRAM);
+
+    return;
+
+clean_corrupt_cache:
+    free(bufferRAM);
+    if (f) fclose(f);
+    _wremove(CACHE_FILE_NAME);
 }
 
 CacheStatus FindSizeCachePath(ULONGLONG hash, FILETIME dateActuelle, ULONGLONG *outTaille)
@@ -130,9 +148,9 @@ ULONGLONG GetSizeCachePath(size_t lenPath, FILETIME lastModif)
 
         do
         {
-            if (wcscmp(pFindData->cFileName, L".") == 0 || wcscmp(pFindData->cFileName, L"..") == 0)
-                continue;
-            if (pFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+            if (wcscmp(pFindData->cFileName, L".") == 0 ||
+                wcscmp(pFindData->cFileName, L"..") == 0 ||
+                pFindData->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
                 continue;
 
             size_t ancienneLongueur = lenPath;
@@ -212,7 +230,7 @@ ULONGLONG fnv_1a(const wchar_t *chemin)
     return hash;
 }
 
-static inline void ReadCacheBinaryFile(wchar_t* filename) {
+static inline BOOL ReadCacheBinaryFile(wchar_t* filename) {
 
     CacheEntry* bufferRAM = NULL;
 
@@ -220,30 +238,41 @@ static inline void ReadCacheBinaryFile(wchar_t* filename) {
 
     if (_wfopen_s(&f, filename, L"rb") == 0 && f != NULL)
     {
-        size_t count = fread(g_CacheBitTable, sizeof(unsigned int), MAX_BITMASK_ENTRIES, f);
-        
-        if (count != MAX_BITMASK_ENTRIES) {
-            perror("Error opening cache");
-            fclose(f);
+        size_t count = 0;
+        if (!SafeFread(g_CacheBitTable, sizeof(g_CacheBitTable), sizeof(unsigned), MAX_BITMASK_ENTRIES, f, &count)) {
+            goto error_read_file;
         }
 
-        fread(&g_NbCacheEntries, sizeof(unsigned int), 1, f);
+        if (!SafeFread(&g_NbCacheEntries, sizeof(g_NbCacheEntries), sizeof(unsigned), 1, f, &count)) {
+            goto error_read_file;
+        }
 
         if (g_NbCacheEntries > 0) {
-            bufferRAM = malloc(sizeof(CacheEntry) * g_NbCacheEntries);
+            size_t bufferRAMSize = sizeof(CacheEntry) * g_NbCacheEntries;
+            bufferRAM = malloc(bufferRAMSize);
             if (!bufferRAM) {
-                perror("Save Error Buffer Allocation");
-                fclose(f);
-                return;
+                goto error_read_file;
             }
 
-            fread(bufferRAM, sizeof(CacheEntry), g_NbCacheEntries, f);
+            if (!SafeFread(bufferRAM, bufferRAMSize, sizeof(CacheEntry), g_NbCacheEntries, f, &count)) {
+                goto error_read_file;
+            }
         }
 
         fclose(f);
+
+        DecompressTable(bufferRAM);
+
+        return TRUE;
     }
 
-    DecompressTable(bufferRAM);
+error_read_file:
+    if (f) fclose(f);
+    memset(g_CacheBitTable, 0, sizeof(g_CacheBitTable));
+    g_NbCacheEntries = 0;
+    if (bufferRAM) free(bufferRAM);
+
+    return FALSE;
 }
 
 
