@@ -12,7 +12,7 @@
 #include "dialog.h"
 #include "Button.h"
 #include "list_view.h"
-#include "cache.h"
+#include "cache/io.h"
 #include "dpi.h"
 #include "backend.h"
 #include "layout.h"
@@ -243,7 +243,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
     {
     case WM_CREATE:
     {
-        unsigned nbCache = LoadCache();
+        unsigned nbCache = cache_io_load();
         float percentFillCache = (float)nbCache / MAX_CACHE_ENTRIES;
 
         unsigned blocSizeFirst = sizeof(int) * MAX_BITMASK_ENTRIES;
@@ -363,7 +363,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
     {
         BOOL scan_finished = !g_worker.isBusy || g_worker.task != THRD_TASK_SCAN;
         if (scan_finished) {
-            SaveCache();
+            cache_io_save();
         }
         FreeDoubleBuffering();
         PostQuitMessage(0);

@@ -139,7 +139,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="includes\core\cache\priv.h" />
     <ClCompile Include="src\core\cache.c" />
+    <ClCompile Include="src\core\cache\cache_defs.c" />
+    <ClCompile Include="src\core\cache\cache_io.c" />
+    <ClCompile Include="src\core\cache\cache_priv.c" />
     <ClCompile Include="src\core\event.c" />
     <ClCompile Include="src\core\feature.c" />
     <ClCompile Include="src\core\navigation.c" />
@@ -161,6 +165,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="includes\core\cache.h" />
+    <ClInclude Include="includes\core\cache\io.h" />
+    <ClInclude Include="includes\core\cache\defs.h" />
     <ClInclude Include="includes\core\event.h" />
     <ClInclude Include="includes\core\feature.h" />
     <ClInclude Include="includes\core\navigation.h" />

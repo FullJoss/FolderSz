@@ -18,6 +18,9 @@ typedef int (*CallbackSort) (const void*, const void*, BOOL isAscending);
     size_t capacity;    \
 }
 
+typedef Vec(int)          IntVec;
+typedef Vec(void*)        PtrVec;
+
 typedef struct
 {
     RECT bounds;
@@ -71,12 +74,8 @@ typedef struct
     int indexIcon;
 } ElementFile;
 
-
 typedef Vec(ElementFile)  FileVec;
 typedef Vec(ElementFile*) FilePtrVec;
-typedef Vec(int)          IntVec;
-typedef Vec(void*)        PtrVec;
-
 
 typedef struct {
     RECT bounds;

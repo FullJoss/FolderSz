@@ -23,6 +23,15 @@
     (v)->count++;                                                             \
 } while (0)
 
+#define VecPush(v, elem) do {                                                 \
+    if ((v)->count >= (v)->capacity) {                                        \
+        size_t new_cap = (v)->capacity ? (v)->capacity * 2 : 16;              \
+        VecUpdateCapacity(v, new_cap);                                        \
+    }                                                                         \
+    (v)->data[(v)->count] = (elem);                                           \
+    (v)->count++;                                                             \
+} while (0)
+
 #define VecLast(v) (&(v)->data[(v)->count - 1])
 
 #define VecFree(v) do { \

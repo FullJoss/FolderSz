@@ -31,6 +31,12 @@
     <Filter Include="Header Files\platform">
       <UniqueIdentifier>{8f04c5d8-b8c2-4219-b9b1-47f8328747d6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\core\cache">
+      <UniqueIdentifier>{0b6d2090-6321-4f08-aa0b-df16595ac1c3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\core\cache">
+      <UniqueIdentifier>{0f4b9f0d-3b3d-4f3f-81d8-be9f76248ddc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c">
@@ -90,6 +96,18 @@
     <ClCompile Include="src\core\vector.c">
       <Filter>Source Files\core</Filter>
     </ClCompile>
+    <ClCompile Include="includes\core\cache\priv.h">
+      <Filter>Header Files\core\cache</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\cache\cache_io.c">
+      <Filter>Source Files\core\cache</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\cache\cache_defs.c">
+      <Filter>Source Files\core\cache</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\cache\cache_priv.c">
+      <Filter>Source Files\core\cache</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -137,9 +155,6 @@
     <ClInclude Include="includes\core\tick.h">
       <Filter>Header Files\core</Filter>
     </ClInclude>
-    <ClInclude Include="includes\core\cache.h">
-      <Filter>Header Files\core</Filter>
-    </ClInclude>
     <ClInclude Include="includes\core\navigation.h">
       <Filter>Header Files\core</Filter>
     </ClInclude>
@@ -150,6 +165,15 @@
       <Filter>Header Files\core</Filter>
     </ClInclude>
     <ClInclude Include="includes\core\vector.h">
+      <Filter>Header Files\core</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\core\cache\defs.h">
+      <Filter>Header Files\core\cache</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\core\cache\io.h">
+      <Filter>Header Files\core\cache</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\core\cache.h">
       <Filter>Header Files\core</Filter>
     </ClInclude>
   </ItemGroup>
