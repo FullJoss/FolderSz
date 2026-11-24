@@ -71,8 +71,7 @@ static uint64_t get_size_by_path(size_t lenPath, uint32_t lastModif)
                 if (pFindData->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
                 {
                     uint32_t time_unix = filetime_to_unix_sec32(pFindData->ftLastWriteTime);
-                    uint32_t tailleSousDossier = get_size_by_path(lenPath + writeCount, time_unix);
-                    totalSize += tailleSousDossier;
+                    totalSize += get_size_by_path(lenPath + writeCount, time_unix);
                 }
                 else
                 {

@@ -1,17 +1,24 @@
+/*
+ * FolderSz - Folder Size Utility
+ * Copyright (c) 2026 Joss HR
+ * Licensed under the MIT License.
+ * See LICENSE file in the project root for details.
+ */
+
 #include "cache/defs.h"
 #include "cache/priv.h"
 #include "cache/io.h"
 #include "backend.h"
 
-static inline BOOL _inl_read_cache_bin(wchar_t* filename);
-static inline FileResultIO _inl_read_buckets(FILE* f);
-static inline FileResultIO _inl_read_nb_entries(FILE* f);
-static inline FileResultIO _inl_read_entries(FILE* f);
-static inline FileResultIO _inl_write_buckets(FILE* f);
-static inline FileResultIO _inl_write_nb_entries(FILE* f);
-static inline FileResultIO _inl_write_entries(FILE* f);
-static inline void _inl_pack_buckets_to(unsigned* bitTable);
-static inline void _inl_unpack_buckets(unsigned* bitTable);
+static inline BOOL read_cache_bin(wchar_t* filename);
+static inline FileResultIO read_buckets(FILE* f);
+static inline FileResultIO read_nb_entries(FILE* f);
+static inline FileResultIO read_entries(FILE* f);
+static inline FileResultIO write_buckets(FILE* f);
+static inline FileResultIO write_nb_entries(FILE* f);
+static inline FileResultIO write_entries(FILE* f);
+static inline void pack_buckets_to(unsigned* bitTable);
+static inline void unpack_buckets(unsigned* bitTable);
 
 /************************
 *  GENERAL FUNCTION
@@ -19,7 +26,7 @@ static inline void _inl_unpack_buckets(unsigned* bitTable);
 
 size_t cache_io_load()
 {
-    if (_inl_read_cache_bin(CACHE_FILE_NAME)) {
+    if (read_cache_bin(CACHE_FILE_NAME)) {
         return get_entries_count();
     }
     else {
@@ -34,17 +41,17 @@ void cache_io_save()
     FILE* f = NULL;
     if (_wfopen_s(&f, CACHE_FILE_NAME, L"wb") == 0 && f != NULL)
     {
-        switch (_inl_write_buckets(f)) {
+        switch (write_buckets(f)) {
         case FILE_R_IO_FAILED: goto interrupt_save;
         case FILE_R_IO_CORRUPT: goto clean_corrupt_cache;
         }
 
-        switch (_inl_write_nb_entries(f)) {
+        switch (write_nb_entries(f)) {
         case FILE_R_IO_FAILED: goto interrupt_save;
         case FILE_R_IO_CORRUPT: goto clean_corrupt_cache;
         }
 
-        switch (_inl_write_entries(f)) {
+        switch (write_entries(f)) {
         case FILE_R_IO_FAILED: goto interrupt_save;
         case FILE_R_IO_CORRUPT: goto clean_corrupt_cache;
         }
@@ -66,15 +73,15 @@ clean_corrupt_cache:
 *  INLINE FUNCTION BODY
 *************************/
 
-static inline BOOL _inl_read_cache_bin(wchar_t* filename) {
+static inline BOOL read_cache_bin(wchar_t* filename) {
 
     FILE* f = NULL;
 
     if (_wfopen_s(&f, filename, L"rb") == 0 && f != NULL)
     {
-        if (_inl_read_buckets(f) != FILE_R_IO_SUCCESS)    goto error_read_file;
-        if (_inl_read_nb_entries(f) != FILE_R_IO_SUCCESS) goto error_read_file;
-        if (_inl_read_entries(f) != FILE_R_IO_SUCCESS)    goto error_read_file;
+        if (read_buckets(f) != FILE_R_IO_SUCCESS)    goto error_read_file;
+        if (read_nb_entries(f) != FILE_R_IO_SUCCESS) goto error_read_file;
+        if (read_entries(f) != FILE_R_IO_SUCCESS)    goto error_read_file;
 
         fclose(f);
         return TRUE;
@@ -86,14 +93,14 @@ error_read_file:
     return FALSE;
 }
 
-static inline FileResultIO _inl_read_buckets(FILE* f) {
+static inline FileResultIO read_buckets(FILE* f) {
     size_t cacheBitTable_size = MAX_BITMASK_ENTRIES * sizeof(unsigned);
     unsigned* cacheBitTable = malloc(cacheBitTable_size);
 
     FileResultIO result = FILE_R_IO_SUCCESS;
 
     if (SafeFread(cacheBitTable, cacheBitTable_size, sizeof(unsigned), MAX_BITMASK_ENTRIES, f, NULL)) {
-        _inl_unpack_buckets(cacheBitTable);
+        unpack_buckets(cacheBitTable);
     }
     else {
         result = FILE_R_IO_FAILED;
@@ -104,14 +111,14 @@ static inline FileResultIO _inl_read_buckets(FILE* f) {
     return result;
 }
 
-static inline FileResultIO _inl_write_buckets(FILE* f) {
+static inline FileResultIO write_buckets(FILE* f) {
     unsigned* cacheBitTable = malloc(MAX_BITMASK_ENTRIES * sizeof(unsigned));
 
     if (!cacheBitTable) {
         return FILE_R_IO_FAILED;
     }
 
-    _inl_pack_buckets_to(cacheBitTable);
+    pack_buckets_to(cacheBitTable);
 
     size_t counter = fwrite(cacheBitTable, sizeof(unsigned), MAX_BITMASK_ENTRIES, f);
 
@@ -124,21 +131,21 @@ static inline FileResultIO _inl_write_buckets(FILE* f) {
     return FILE_R_IO_SUCCESS;
 }
 
-static inline FileResultIO _inl_read_nb_entries(FILE* f) {
+static inline FileResultIO read_nb_entries(FILE* f) {
     size_t counter = fread(&g_CacheEntriesVec.count, sizeof(unsigned), 1, f);
     if (counter != 1)
         return FILE_R_IO_CORRUPT;
     return FILE_R_IO_SUCCESS;
 }
 
-static inline FileResultIO _inl_write_nb_entries(FILE* f) {
+static inline FileResultIO write_nb_entries(FILE* f) {
     size_t counter = fwrite(&g_CacheEntriesVec.count, sizeof(unsigned int), 1, f);
     if (counter != 1)
         return FILE_R_IO_CORRUPT;
     return FILE_R_IO_SUCCESS;
 }
 
-static inline FileResultIO _inl_read_entries(FILE* f) {
+static inline FileResultIO read_entries(FILE* f) {
     if (g_CacheEntriesVec.count > 0) {
         size_t bufferRAMSize = sizeof(CacheEntry) * g_CacheEntriesVec.count;
         VecUpdateCapacity(&g_CacheEntriesVec, g_CacheEntriesVec.count);
@@ -153,7 +160,7 @@ static inline FileResultIO _inl_read_entries(FILE* f) {
     return FILE_R_IO_SUCCESS;
 }
 
-static inline FileResultIO _inl_write_entries(FILE* f) {
+static inline FileResultIO write_entries(FILE* f) {
     size_t g_counter = 0;
     for (size_t i = 0; i < MAX_CACHE_ENTRIES;i++) {
         if (g_CacheBuckets[i] != INVALID_BUCKET_VALUE)
@@ -173,7 +180,7 @@ static inline FileResultIO _inl_write_entries(FILE* f) {
 
 
 
-static inline void _inl_pack_buckets_to(unsigned* bitTable) {
+static inline void pack_buckets_to(unsigned* bitTable) {
     memset(bitTable, 0, MAX_BITMASK_ENTRIES * sizeof(unsigned));
 
     for (size_t i = 0; i < MAX_CACHE_ENTRIES; i++) {
@@ -183,7 +190,7 @@ static inline void _inl_pack_buckets_to(unsigned* bitTable) {
     }
 }
 
-static inline void _inl_unpack_buckets(unsigned* bitTable) {
+static inline void unpack_buckets(unsigned* bitTable) {
     unsigned j = 0;
     for (size_t i = 0; i < MAX_CACHE_ENTRIES; i++) {
         if (GET_BIT_USE(bitTable, i)) {
