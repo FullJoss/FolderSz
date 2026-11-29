@@ -77,6 +77,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)src\core;$(ProjectDir)src\platform;$(ProjectDir)src\ui;$(ProjectDir)src;$(ProjectDir)includes\core;$(ProjectDir)includes\platform;$(ProjectDir)includes\ui;$(ProjectDir)includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard_C>Default</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -95,6 +96,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)src\core;$(ProjectDir)src\platform;$(ProjectDir)src\ui;$(ProjectDir)src;$(ProjectDir)includes\core;$(ProjectDir)includes\platform;$(ProjectDir)includes\ui;$(ProjectDir)includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard_C>Default</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -111,6 +113,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)src\core;$(ProjectDir)src\platform;$(ProjectDir)src\ui;$(ProjectDir)src;$(ProjectDir)includes\core;$(ProjectDir)includes\platform;$(ProjectDir)includes\ui;$(ProjectDir)includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard_C>Default</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -129,6 +132,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)src\core;$(ProjectDir)src\platform;$(ProjectDir)src\ui;$(ProjectDir)src;$(ProjectDir)includes\core;$(ProjectDir)includes\platform;$(ProjectDir)includes\ui;$(ProjectDir)includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard_C>Default</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -159,8 +163,12 @@
     <ClCompile Include="src\platform\wnd.c" />
     <ClCompile Include="src\ui\button.c" />
     <ClCompile Include="src\ui\layout.c" />
+    <ClCompile Include="src\ui\listview\listview_event.c" />
+    <ClCompile Include="src\ui\listview\listview_priv.c" />
+    <ClCompile Include="src\ui\listview\listview_ui.c" />
     <ClCompile Include="src\ui\list_view.c" />
     <ClCompile Include="src\ui\progressBar.c" />
+    <ClCompile Include="src\ui\renderer\renderer_win32.cpp" />
     <ClCompile Include="src\ui\theme.c" />
   </ItemGroup>
   <ItemGroup>
@@ -181,9 +189,18 @@
     <ClInclude Include="includes\platform\wnd.h" />
     <ClInclude Include="includes\type.h" />
     <ClInclude Include="includes\ui\button.h" />
+    <ClInclude Include="includes\ui\geometry.h" />
     <ClInclude Include="includes\ui\layout.h" />
+    <ClInclude Include="includes\ui\listview\defs.h" />
+    <ClInclude Include="includes\ui\listview\event.h" />
+    <ClInclude Include="includes\ui\listview\priv.h" />
+    <ClInclude Include="includes\ui\listview\priv_internal.h" />
+    <ClInclude Include="includes\ui\listview\row\file.h" />
+    <ClInclude Include="includes\ui\listview\ui.h" />
+    <ClInclude Include="includes\ui\listview\ui_internal.h" />
     <ClInclude Include="includes\ui\list_view.h" />
     <ClInclude Include="includes\ui\progressBar.h" />
+    <ClInclude Include="includes\ui\renderer.h" />
     <ClInclude Include="includes\ui\theme.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>

@@ -9,9 +9,6 @@
 #include "button.h"
 #include "theme.h"
 
-static inline void DrawBorder(HDC hdc, Button* button);
-static inline void WriteText(HDC hdc, Button* button);
-static inline void DrawBackground(HDC hdc, Button* button);
 static inline int GetButtonState(WPARAM wParam, BOOL isOver);
 static inline ColorIndex ButonStateToIndexColor(int state);
 
@@ -52,28 +49,16 @@ BOOL ButtonClickTest(HWND hwnd, WPARAM wParam, int x, int y, Button* button, Win
     return FALSE;
 }
 
-void ButtonDraw(HDC hdc, Button *button)
+void ButtonDraw(Renderer* renderer, Button* button)
 {
-    DrawBackground(hdc, button);
-    DrawBorder(hdc, button);
-    WriteText(hdc, button);
-}
-
-static inline void WriteText(HDC hdc, Button* button) {
-    SetTextColor(hdc, g_colors[IC_TEXT]);
-    SetBkMode(hdc, TRANSPARENT);
-
-    DrawTextW(hdc, button->text, -1, &button->bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-}
-
-static inline void DrawBorder(HDC hdc, Button* button) {
-    int index = (button->state == PBS_HOT) ? IC_BTN_HOVER_BORDER : IC_BTN_BORDER;
-    FrameRect(hdc, &button->bounds, g_brushs[index]);
-}
-
-static inline void DrawBackground(HDC hdc, Button* button) {
     ColorIndex index = ButonStateToIndexColor(button->state);
-    FillRect(hdc, &button->bounds, g_brushs[index]);
+    RectF rTemp = { button->bounds.left, button->bounds.top, button->bounds.right, button->bounds.bottom };
+    renderer_fill_rect(renderer, rTemp, index);
+
+    index = (button->state == PBS_HOT) ? IC_BTN_HOVER_BORDER : IC_BTN_BORDER;
+    renderer_draw_rect(renderer, rTemp, index, 1.0f);
+
+    renderer_draw_text(renderer, button->text, rTemp, IC_TEXT);
 }
 
 static inline int GetButtonState(WPARAM wParam, BOOL isOver) {

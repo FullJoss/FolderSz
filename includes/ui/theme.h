@@ -38,6 +38,7 @@ extern HPEN CONST_PEN_SELECTION;
 extern HIMAGELIST g_systemImageList;
 extern int g_fontHeight;
 
+BOOL IsDarkMode();
 void InitTheme();
 void FreeTheme();
 void SetListViewTheme(HWND);

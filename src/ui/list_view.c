@@ -7,6 +7,7 @@
 
 
 #include "list_view.h"
+#include "renderer.h"
 #include "feature.h"
 #include "theme.h"
 #include "dialog.h"
@@ -38,13 +39,13 @@ static void FindRowWithKey(HWND hwnd, wchar_t key, ListFileView* lfv);
 static void SelectItem(HWND hWnd, ListFileView* lfv, int y);
 static inline void DrawHeaderTitle(HDC hdc, ColumnListView* col, int nb_col, RECT bounds, int indexHover, int indexSort, BOOL isAscending);
 static inline void DrawScrollBar(HDC hdc, ListFileView* __restrict lfv, int viewHeight, int totalContentHeight);
-static inline void DrawItem(HDC hdc, void* __restrict row, RECT rowBounds, RECT itemsArea, ColumnListView* col, int n_col);
+static inline void DrawItem(Renderer* r, void* __restrict row, RECT rowBounds, RECT itemsArea, ColumnListView* col, int n_col);
 static inline void DrawColumnImageList(HDC hdc, int indexIcon, int paddingLeft, RECT rowBounds, RECT itemsArea);
 static inline void DrawColumnText(HDC hdc, const wchar_t* __restrict text, RECT textBounds);
-static inline RECT GetNextRowBounds(int i, int scrollPos, const RECT area);
+static inline RectF GetNextRowBounds(int i, int scrollPos, const RectF area);
 static inline RECT GetNextTextBounds(int x, int row, RECT rowBounds, RECT itemsArea);
 static inline int GetHoverIndex(HWND hWnd, int ymouse, ListFileView* lfv);
-static inline void MoveHorizontalRect(RECT* r, const RECT limit, int width, int value);
+static inline void MoveHorizontalRect(RECT* renderer, const RECT limit, int width, int value);
 static inline void InvalidatePairItem(HWND hwnd, RECT bounds, int scrollPos, int i1, int i2);
 static inline IndexRange GetIndexRange(ListFileView* __restrict lfv, RECT rcPaint);
 static inline void CalculateClipRegion(ListFileView* lfv);
@@ -73,44 +74,39 @@ static inline void CopyRawToVec(void* raw, size_t n, PtrVec* vec, size_t sizeEle
 
 
 
-void DrawListFileView(HDC hdc, ListFileView* lfv, RECT rcPaint) {
+void DrawListFileView(Renderer *r, ListFileView* lfv, RECT rcPaint) {
 
-    FillRect(hdc, &lfv->bounds, g_brushs[IC_LV_BACKGROUND]);
-
-    SetBkMode(hdc, TRANSPARENT);
+    renderer_fill_rect(r, lfv->bounds, IC_LV_BACKGROUND);
     
     void** rows = lfv->sortedRows.data;
     size_t nb_row = lfv->sortedRows.count;
 
     if (rows && nb_row > 0)
     {
-        const RECT itemsArea = lfv->itemsArea;
-
         int totalContentHeight = (int)nb_row * ROW_HEIGHT;
-        int viewHeight = RectHeight(&itemsArea);
+        float viewHeight = rectF_height(&lfv->itemsArea);
 
-        RECT rowBounds = { 0 };
+        RectF rowBounds = { 0 };
 
         IndexRange i_range = GetIndexRange(lfv, rcPaint);
 
-        SelectClipRgn(hdc, lfv->clipRgn);
+        renderer_clip_rect_push(r, lfv->itemsArea);
         
         for (int i = i_range.start; i <= i_range.end; i++) {
 
-            rowBounds = GetNextRowBounds(i, lfv->scrollPos, itemsArea);
+            rowBounds = GetNextRowBounds(i, lfv->scrollPos, lfv->itemsArea);
 
             void* row = rows[i];
 
-            if (rowBounds.bottom < itemsArea.top) continue;
-            if (rowBounds.top > itemsArea.bottom) break;
+            if (rowBounds.bottom < lfv->itemsArea.top) continue;
+            if (rowBounds.top > lfv->itemsArea.bottom) break;
 
             if (i == lfv->indexRowSelect) {
-                rowBounds.left += 1;
-                FillRect(hdc, &rowBounds, g_brushs[IC_LV_ROW_SELECT]);
-                FrameRect(hdc, &rowBounds, g_brushs[IC_LV_ROW_SELECT_BORDER]);
+                renderer_fill_rect(r, rowBounds, IC_LV_ROW_SELECT);
+                renderer_draw_rect(r, rowBounds, IC_LV_ROW_SELECT_BORDER, 1.0f);
             }
             else if (i == lfv->indexRowHover)
-                FillRect(hdc, &rowBounds, g_brushs[IC_LV_ROW_HOVER]);
+                renderer_fill_rect(r, rowBounds, IC_LV_ROW_HOVER);
 
             DrawItem(hdc, row, rowBounds, itemsArea, lfv->columns, lfv->n_columns);
         }
@@ -228,7 +224,6 @@ void HandleListViewMouseMove(HWND hWnd, int x, int y, ListFileView* lfv) {
         InvalidateRect(hWnd, &lfv->bounds, FALSE);
     }
 }
-
 
 void HandleListViewLButtonUp(HWND hWnd, ListFileView* listView) {
     if (listView->isDraggingScroll) {
@@ -524,7 +519,7 @@ static inline const wchar_t* GetRowTextElementFile(ElementFile* file, int i_col)
     }
 }
 
-static inline void DrawItem(HDC hdc, void* __restrict row, RECT rowBounds, RECT itemsArea, ColumnListView* col, int n_col) {
+static inline void DrawItem(Renderer* r, void* __restrict row, RECT rowBounds, RECT itemsArea, ColumnListView* col, int n_col) {
     ElementFile* file = (ElementFile*)row;
     DrawColumnImageList(hdc, file->indexIcon, DPI_CONST(5), rowBounds, itemsArea);
 
@@ -553,7 +548,7 @@ static inline void DrawItem(HDC hdc, void* __restrict row, RECT rowBounds, RECT 
     }
 }
 
-static inline void DrawColumnImageList(HDC hdc, int indexIcon, int paddingLeft, RECT rowBounds, RECT itemsArea) {
+static inline void DrawColumnImageList(Renderer* r, int indexIcon, int paddingLeft, RECT rowBounds, RECT itemsArea) {
     int iconY = rowBounds.top + ((ROW_HEIGHT - ICON_SIZE) / 2);
     ImageList_DrawEx(
         g_systemImageList,
@@ -578,8 +573,8 @@ static inline void DrawColumnText(HDC hdc, const wchar_t* __restrict text, RECT 
         NULL);
 }
 
-static inline RECT GetNextRowBounds(int i, int scrollPos, const RECT area) {
-    RECT rowBounds;
+static inline RectF GetNextRowBounds(int i, int scrollPos, const RectF area) {
+    RectF rowBounds;
     rowBounds.left = area.left;
     rowBounds.right = area.right;
     rowBounds.top = area.top + (i * (ROW_HEIGHT + ROW_GAP)) - scrollPos;
@@ -625,12 +620,12 @@ static inline int GetNewScrollPos(int ymouse, ListFileView* lfv) {
     return (proposedThumbTop * maxScrollPos) / maxThumbY;
 }
 
-static inline void MoveHorizontalRect(RECT* r, const RECT limit, int width, int value) {
-    r->left = value;
-    r->right = value + width;
+static inline void MoveHorizontalRect(RECT* renderer, const RECT limit, int width, int value) {
+    renderer->left = value;
+    renderer->right = value + width;
 
-    r->left = max(r->left, limit.left);
-    r->right = min(r->right, limit.right);
+    renderer->left = max(renderer->left, limit.left);
+    renderer->right = min(renderer->right, limit.right);
 }
 
 static inline BOOL MouseHandleColumn(HWND hwnd, ListFileView* lfv, POINT mouse) {

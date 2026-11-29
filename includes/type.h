@@ -8,6 +8,7 @@
 
 #pragma once
 #include "pch.h"
+#include "geometry.h"
 
 typedef void (*Callback) (HWND, void*);
 typedef int (*CallbackSort) (const void*, const void*, BOOL isAscending);
@@ -78,12 +79,11 @@ typedef Vec(ElementFile)  FileVec;
 typedef Vec(ElementFile*) FilePtrVec;
 
 typedef struct {
-    RECT bounds;
-    RECT itemsArea;
-    RECT sbTrack;
-    RECT headRect;
+    RectF bounds;
+    RectF itemsArea;
+    RectF sbTrack;
+    RectF headRect;
 
-    HRGN clipRgn;
     PtrVec sortedRows;
     ColumnListView* columns;
     void* rows;

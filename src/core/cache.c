@@ -14,7 +14,7 @@ static wchar_t g_PathBuffer[32768];
 static inline AddJokerPathForWin32(size_t lenPath);
 static inline RemoveJokerPathForWin32(size_t lenPath);
 static uint64_t get_size_by_path(size_t lenPath, uint32_t lastModif);
-
+static uint32_t filetime_to_unix_sec32(FILETIME ft);
 
 ULONGLONG SearchFolderSize(const wchar_t *dossierPath, FILETIME lastModif)
 {

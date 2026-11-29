@@ -1,7 +1,11 @@
 #pragma once
-
 #include "pch.h"
-#include "type.h"
+
+#define Vec(T) struct { \
+    T*     data;        \
+    size_t count;       \
+    size_t capacity;    \
+}
 
 #define VecUpdateCapacity(v, new_cap) do {                                    \
     if ((new_cap) >= (v)->capacity) {                                         \

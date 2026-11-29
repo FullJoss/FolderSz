@@ -114,7 +114,7 @@ static HFONT CreateCustomFont(const wchar_t* fontName, int size, int weight, BOO
 }
 
 
-static inline BOOL IsDarkMode()
+BOOL IsDarkMode()
 {
     DWORD value = 1;
 
@@ -176,8 +176,7 @@ static inline void FillVarColorDark() {
     g_colors[IC_LV_ROW_HOVER] = RGB(38, 38, 38);    
     g_colors[IC_LV_HEAD] = RGB(32, 32, 32);   
     g_colors[IC_LV_HEAD_HOVER] = RGB(40, 40, 40); 
-
-
+    
     g_colors[IC_TEXT] = RGB(230, 230, 240);
     g_colors[IC_TEXT_MUTED] = RGB(160, 160, 160);
 }

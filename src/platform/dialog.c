@@ -30,12 +30,12 @@ BOOL MessageBox_Confirm(const wchar_t* text, BOOL preferYes)
     if (!preferYes)
         type |= MB_DEFBUTTON2;
 
-    int r = MessageBoxW(
+    int renderer = MessageBoxW(
         mainHwnd,                   
         text,                    
         L"Confirmation",      
         type
     );
 
-    return (r == IDYES);
+    return (renderer == IDYES);
 }

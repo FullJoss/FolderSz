@@ -18,15 +18,13 @@
 #include "layout.h"
 #include "progressBar.h"
 #include "threadManager.h"
-
-int DPI_VALUE = 96;
+#include "renderer.h"
 
 static HDC hdcMem = NULL;
+static Renderer* renderer = NULL;
 static HBITMAP hBmp = NULL;
 static HBITMAP hBmpOld = NULL;
-static RECT background = { 0 };
-static int g_dpi = 96;
-#define SCALE_BY_DPI(value) ((((g_dpi) * (value)) + 48) / 96)
+static RectF backgroundRect = { 0 };
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 static inline void FreeDoubleBuffering();
@@ -35,9 +33,7 @@ static inline void EnsureDoubleBuffering(HDC hdc, int w, int h);
 static inline void ChangeWindowSize(HWND hwnd, WindowDataInformation* window_info, int newW, int newH);
 
 HWND CreateMainWindow(const wchar_t *title, WindowDataInformation *info)
-{
-    g_dpi = GetDpiForSystem();
-    
+{   
     HINSTANCE hinstance = GetModuleHandle(NULL);
 
     WNDCLASSW wc = {0};
@@ -55,8 +51,9 @@ HWND CreateMainWindow(const wchar_t *title, WindowDataInformation *info)
 
     DWORD styleFixe = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
     
-    info->width = SCALE_BY_DPI(info->width);
-    info->height = SCALE_BY_DPI(info->height);
+    UINT dpiTemp = GetDpiForSystem();
+    info->width = ((info->width * dpiTemp) + 48) / 96;
+    info->height = ((info->height * dpiTemp) + 48) / 96;
 
     RECT rc = { 0, 0, info->width, info->height };
     DWORD dwExStyle = 0;
@@ -82,6 +79,8 @@ HWND CreateMainWindow(const wchar_t *title, WindowDataInformation *info)
     if (!temp) return NULL;
 
     SetTitleWindowTheme(temp);
+
+    renderer = renderer_create(temp);
 
     return temp;
 }
@@ -145,14 +144,14 @@ static inline int OnMouseMove(HWND hwnd, WPARAM wParam, LPARAM lParam, WindowDat
 
     HandleListViewMouseMove(hwnd, xPos, yPos, window_info->lfv);
 
-    int r = 1;
+    int renderer = 1;
     for (int i = 0; i < window_info->n_buttons; i++)
     {
         if (ButtonHitTest(hwnd, wParam, xPos, yPos, window_info->buttons + i))
-            r = 0;
+            renderer = 0;
     }
 
-    return r;
+    return renderer;
 }
 static inline int OnLeftButtonDown(HWND hwnd, WPARAM wParam, LPARAM lParam, WindowDataInformation* window_info) {
     int xPos = GET_X_LPARAM(lParam);
@@ -175,11 +174,7 @@ static inline int OnPaint(HWND hwnd, WindowDataInformation* window_info) {
     PAINTSTRUCT ps;
     HDC hdc = BeginPaint(hwnd, &ps);
 
-    EnsureDoubleBuffering(hdc, window_info->width, window_info->height);
-
-    FillRect(hdcMem, &background, g_brushs[IC_WINDOW_COLOR]);
-
-    HFONT hOldFont = (HFONT)SelectObject(hdcMem, g_font);
+    renderer_fill_rect(renderer, backgroundRect, IC_WINDOW_COLOR);
 
     DrawListFileView(hdcMem, window_info->lfv, ps.rcPaint);
 
@@ -194,12 +189,17 @@ static inline int OnPaint(HWND hwnd, WindowDataInformation* window_info) {
         PaintProgressBar(hdcMem, window_info->progressBar);
     }
 
+    renderer_begin_draw(renderer);
     for (int i = 0; i < window_info->n_buttons; i++)
-        ButtonDraw(hdcMem, window_info->buttons + i);
+        ButtonDraw(renderer, window_info->buttons + i);
 
     BitBlt(hdc, 0, 0, window_info->width, window_info->height, hdcMem, 0, 0, SRCCOPY);
 
     SelectObject(hdcMem, hOldFont);
+
+    RectF r = { 2.0f, 2.0f, 100.0f, 100.0f };
+    renderer_fill_rect(renderer, r, IC_TEXT);
+    renderer_end_draw(renderer);
     EndPaint(hwnd, &ps);
 
     return 0;
@@ -355,7 +355,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 
     case WM_PAINT:
     {
-        OnPaint(hwnd, window_info);
+        if (OnPaint(hwnd, window_info) == 0) return 0;
         break;
     }
 
