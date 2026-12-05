@@ -66,21 +66,21 @@ int main()
 
     lv.on_dbl_click_item = OnDoubleClickRow;
     lv.rows.size_item = sizeof(ElementFile);
+    g_rects[RECT_LAYOUT_LIST_VIEW] = &lv.b.bounds;
 
     win_push_comp(window, &lv);
 
     /* ------------------------------------------------------------ */
     Button btn_open_folder = btn_create(L"Open foler", OpenDialogFolder);
+    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &btn_open_folder.b.bounds;
     win_push_comp(window, &btn_open_folder);
 
     /* ------------------------------------------------------------ */
     Button btn_sync_expl = btn_create(L"Resynchronize with Explorer", LaunchChoiceExplorer);
+    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &btn_sync_expl.b.bounds;
     win_push_comp(window, &btn_sync_expl);
 
     /* ------------------------------------------------------------ */
-    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &btn_open_folder.b.bounds;
-    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &btn_sync_expl.b.bounds;
-    g_rects[RECT_LAYOUT_LIST_VIEW] = &lv.b.bounds;
 
     InitLayout(WIN_WIDTH, WIN_HEIGHT);
     listview_update_sub_rect(&lv);

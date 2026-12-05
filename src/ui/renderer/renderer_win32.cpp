@@ -16,6 +16,8 @@ struct Renderer {
     IDWriteFactory* pDWriteFactory;
     IDWriteTextFormat* pTextFormat;
 
+    float font_size;
+
     D2D1_COLOR_F colors[IC_COUNT];
 };
 
@@ -96,7 +98,7 @@ extern "C"
                 SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
             );
         }
-
+        
         return renderer;
 
 error_init:
@@ -233,7 +235,13 @@ error_init:
         DWORD* pixels = nullptr;
         HDC hdcScreen = GetDC(nullptr);
         HDC hdcMem = CreateCompatibleDC(hdcScreen);
+        if (!hdcMem) 
+            return NULL;
         HBITMAP hBmp = CreateDIBSection(hdcScreen, &bi, DIB_RGB_COLORS, (void**)&pixels, nullptr, 0);
+        if (!hBmp) {
+            DeleteDC(hdcMem);
+            return NULL;
+        }
         HGDIOBJ oldBmp = SelectObject(hdcMem, hBmp);
 
         // 2. Dessiner l'icône Windows dans notre buffer mémoire
@@ -272,13 +280,15 @@ error_init:
 
         if (FAILED(hr)) return hr;
 
+        renderer->font_size = 16.0f;
+
         hr = renderer->pDWriteFactory->CreateTextFormat(
             L"Segoe UI",
             nullptr,
             DWRITE_FONT_WEIGHT_NORMAL,
             DWRITE_FONT_STYLE_NORMAL,
             DWRITE_FONT_STRETCH_NORMAL,
-            20.0f,
+            renderer->font_size,
             L"fr-FR",
             &renderer->pTextFormat
         );

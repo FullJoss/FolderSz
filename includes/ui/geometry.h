@@ -1,17 +1,20 @@
 #pragma once
 #include <stdbool.h>
 
-typedef struct {
+typedef struct RectF RectF;
+typedef struct PointF PointF;
+
+struct RectF {
 	float left;
 	float top;
 	float right;
 	float bottom;
-} RectF;
+};
 
-typedef struct {
+struct PointF {
 	float x;
 	float y;
-} PointF;
+};
 
 static inline float rectF_height(RectF* rect) {
 	return rect->bottom - rect->top;
