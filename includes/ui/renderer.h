@@ -3,12 +3,11 @@
 #include "theme.h"
 
 typedef struct Renderer Renderer;
-typedef void* HandleWindow;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-	Renderer* renderer_create(HandleWindow hwnd);
+	Renderer* renderer_create(void* hwnd);
 	void renderer_dispose(Renderer* renderer);
 	void renderer_begin_draw(Renderer* renderer);
 	void renderer_end_draw(Renderer* renderer);

@@ -1,11 +1,10 @@
 #include "theme.h"
 #include "progressBar.h"
-#include "dpi.h"
 
 
 void PaintProgressBar(HDC hdc, ProgressBar* prBr) {
 
-	int heightPrBr = DPI_CONST(11);
+	float heightPrBr = 11.0f;
 	RECT rcPrBrBg = { 
 		prBr->bounds.left, 
 		prBr->bounds.bottom - heightPrBr,

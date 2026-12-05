@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "cache.h"
 #include "type.h"
 #include <windows.h>
 

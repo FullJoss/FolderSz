@@ -12,6 +12,7 @@
 #include "dialog.h"
 #include "choice_explorer.h"
 #include "threadManager.h"
+#include "components/listview/event.h"
 
 static wchar_t m_current_path[MAX_PATH] = { 0 };
 BOOL g_TriCroissant = FALSE;
@@ -19,17 +20,17 @@ ThrdWorker g_worker;
 
 static void LaunchThreadScanner(HWND hwnd, FileVec* lf, wchar_t* path);
 
-void OpenDialogFolder(HWND hwnd, WindowDataInformation* pData)
+void OpenDialogFolder(HWND hwnd, ListView* lv)
 {
     wchar_t* chaine = LoadFolderDialog();
     if (chaine == NULL) return;
 
-    StartScanFolder(hwnd, chaine, pData->lfv);
+    StartScanFolder(hwnd, chaine, lv);
 }
 
-void LaunchChoiceExplorer(HWND hwnd, WindowDataInformation* pData) {
+void LaunchChoiceExplorer(HWND hwnd, ListView* lv) {
     if (CreateChoiceExplorer(hwnd, m_current_path, MAX_PATH))
-        StartScanFolder(hwnd, m_current_path, pData->lfv);
+        StartScanFolder(hwnd, m_current_path, lv);
     else
         MessageBox_View(L"No Windows Explorer windows are open.");
 }
@@ -72,7 +73,7 @@ int CompareBySize(const void* a, const void* b, BOOL isAscending)
 }
 
 
-void StartScanFolder(HWND hwnd, wchar_t* path, ListFileView* lfv) {
+void StartScanFolder(HWND hwnd, wchar_t* path, ListView* lv) {
     if (g_worker.isBusy) {
         MessageBox_View(L"Please, wait for the last operation to complete");
         return;
@@ -80,7 +81,7 @@ void StartScanFolder(HWND hwnd, wchar_t* path, ListFileView* lfv) {
 
     SetWindowTextW(hwnd, path);
     FileVec* lf = ScanFilePath(path);
-    UpdateListFileView(hwnd, lfv, lf, TRUE);
+    listview_update(lv, lf->data, lf->count);
 
     LaunchThreadScanner(hwnd, lf, path);
 }

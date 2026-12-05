@@ -11,7 +11,6 @@
 #include "backend.h"
 #include "type.h"
 #include "dialog.h"
-#include "dpi.h"
 
 #pragma comment(lib, "dwmapi.lib")
 
@@ -27,12 +26,12 @@ static BOOL m_thumbnail_hover = FALSE;
 #define COLUMN_MAX 3
 #define ID_MIGNATURE_BASE 6000
 
-static int THUMBNAIL_WIDTH = 290;
-static int THUMBNAIL_HEIGHT = 210;
-static int THUMBNAIL_GAP = 30;
-static int MARGIN = 30;
-static int LABEL_MARGIN = 10;
-static int THUMBNAIL_LABEL_H = 10;
+static float THUMBNAIL_WIDTH = 290.0f;
+static float THUMBNAIL_HEIGHT = 210.0f;
+static float THUMBNAIL_GAP = 30.0f;
+static float MARGIN = 30.0f;
+static float LABEL_MARGIN = 10.0f;
+static float THUMBNAIL_LABEL_H = 10.0f;
 
 typedef enum {
     SEARCH_RESULT_NONE,
@@ -374,10 +373,10 @@ static inline void ClearBackground(HWND hwnd, HDC hdc) {
 }
 
 static inline UpdateDPIConst() {
-    THUMBNAIL_WIDTH = DPI_CONST(260);
-    THUMBNAIL_HEIGHT = DPI_CONST(180);
-    THUMBNAIL_GAP = DPI_CONST(30);
-    MARGIN = DPI_CONST(20);
-    LABEL_MARGIN = DPI_CONST(5);
-    THUMBNAIL_LABEL_H = DPI_CONST(10);
+    THUMBNAIL_WIDTH = 260.0f;
+    THUMBNAIL_HEIGHT = 180.0f;
+    THUMBNAIL_GAP = 30.0f;
+    MARGIN = 20.0f;
+    LABEL_MARGIN = 5.0f;
+    THUMBNAIL_LABEL_H = 10.0f;
 }

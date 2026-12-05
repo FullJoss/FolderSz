@@ -1,11 +1,11 @@
-#include "listview/ui.h"
-#include "listview/priv.h"
+#include "components/listview/ui.h"
+#include "components/listview/priv.h"
 #include "renderer.h"
 
-#include "listview/ui_internal.h"
+#include "components/listview/ui_internal.h"
 
-void listview_draw(ListView* lv, Renderer* r, RectF rcPaint) {
-    renderer_fill_rect(r, lv->bounds, IC_LV_BACKGROUND);
+void listview_draw(ListView* lv, Renderer* r) {
+    renderer_fill_rect(r, lv->b.bounds, IC_LV_BACKGROUND);
 
     void** rows = lv->sortedRows.data;
     size_t nb_row = lv->sortedRows.count;
@@ -19,11 +19,11 @@ void listview_draw(ListView* lv, Renderer* r, RectF rcPaint) {
         rowBounds.left = lv->itemsArea.left;
         rowBounds.right = lv->itemsArea.right;
 
-        IndexRange i_range = getIndexRange(lv, &rcPaint);
 
         renderer_clip_rect_push(r, lv->itemsArea);
 
-        for (int i = i_range.start; i <= i_range.end; i++) {
+        //IndexRange i_range = getIndexRange(lv, &rcPaint);
+        for (int i = 0; i <= lv->rows.count; i++) {
             rowBounds.top = lv->itemsArea.top + (i * (ROW_HEIGHT + ROW_GAP)) - lv->scrollPos;
             rowBounds.bottom = rowBounds.top + ROW_HEIGHT;
 
@@ -47,7 +47,7 @@ void listview_draw(ListView* lv, Renderer* r, RectF rcPaint) {
         }
     }
 
-    renderer_draw_rect(r, lv->bounds, IC_LV_BORDER, 1.0f);
+    renderer_draw_rect(r, lv->b.bounds, IC_LV_BORDER, 1.0f);
 
     drawHeaderTitle(r, &lv->columns, lv->headRect, lv->columns.idx_hover, lv->columns.idx_sort, lv->ascendingSort);
 }

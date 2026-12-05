@@ -5,12 +5,12 @@
  * See LICENSE file in the project root for details.
  */
 
+#ifdef MYOLDCODE
 
 #include "wnd.h"
 #include "theme.h"
 #include "feature.h"
 #include "dialog.h"
-#include "Button.h"
 #include "list_view.h"
 #include "cache/io.h"
 #include "dpi.h"
@@ -19,6 +19,7 @@
 #include "progressBar.h"
 #include "threadManager.h"
 #include "renderer.h"
+#include "event.h"
 
 static HDC hdcMem = NULL;
 static Renderer* renderer = NULL;
@@ -195,8 +196,6 @@ static inline int OnPaint(HWND hwnd, WindowDataInformation* window_info) {
 
     BitBlt(hdc, 0, 0, window_info->width, window_info->height, hdcMem, 0, 0, SRCCOPY);
 
-    SelectObject(hdcMem, hOldFont);
-
     RectF r = { 2.0f, 2.0f, 100.0f, 100.0f };
     renderer_fill_rect(renderer, r, IC_TEXT);
     renderer_end_draw(renderer);
@@ -221,8 +220,6 @@ static inline void RecreateBmpDoubleBuffering(HWND hwnd, int width, int height) 
 static inline void EnsureDoubleBuffering(HDC hdc, int width, int height) {
     if (!hdcMem) hdcMem = CreateCompatibleDC(hdc);
     if (!hBmp) {
-        background.right = width;
-        background.bottom = height;
         hBmp = CreateCompatibleBitmap(hdc, width, height);
         hBmpOld = (HBITMAP)SelectObject(hdcMem, hBmp);
     }
@@ -382,3 +379,5 @@ static inline void ChangeWindowSize(HWND hwnd, WindowDataInformation* window_inf
     RecreateBmpDoubleBuffering(hwnd, newwidth, newheight);
     InitLayout(newwidth, newheight);
 }
+
+#endif

@@ -1,0 +1,10 @@
+#pragma once
+#include "window/defs.h"
+#include "geometry.h"
+#include <wchar.h>
+
+Window* win_create(const wchar_t* title, unsigned width, unsigned height);
+int win_run(Window* window);
+
+void win_reserve_comp(Window* win, size_t nElement);
+void win_push_comp(Window* win, Component* comp);

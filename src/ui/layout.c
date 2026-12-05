@@ -7,55 +7,62 @@
 
 
 #include "layout.h"
-#include "dpi.h"
 
 typedef struct {
-    int width;
-    int height;
+    float width;
+    float height;
     int line;
 } Buffer;
 
-static int PADDING = 10;
-static int GAP = 10;
+static float PADDING = 10.0f;
+static float GAP = 10.0f;
 
 Buffer g_buffers[RECT_LAYOUT_COUNT];
 int g_CurrentLineBuffer = 0;
 
-RECT* g_rects[RECT_LAYOUT_COUNT] = { NULL };
+RectF* g_rects[RECT_LAYOUT_COUNT] = { NULL };
 
-int g_CursorX = 10;
-int g_CursorY = 10;
-int g_CurrentLineHeight = 10;
+float g_CursorX = 10.0f;
+float g_CursorY = 10.0f;
+float g_CurrentLineHeight = 10.0f;
 
 int m_windowWidth = 0;
 int m_windowHeight = 0;
 
-#define BUTTON_HEIGHT DPI_CONST(30)
-#define PROGRESS_BAR_HEIGHT DPI_CONST(34)
+#define BUTTON_HEIGHT 30.0f
+#define PROGRESS_BAR_HEIGHT 34.0f
 
-static void Fill(RectLayout rectTarget, int width, int height);
+static void Fill(RectLayout rectTarget, float width, float height);
 static inline void EndLine();
 static void DefineBegin(int wWindow, int hWindow);
-static void Define(RectLayout rectTarget, int width, int height);
+static void Define(RectLayout rectTarget, float width, float height);
 static void DefineComplete();
 static inline void NextLine();
 static inline int CalculateElementWidth(int endIndex, int elementCount);
-static void ApplyLineLayout(int indexFin, int elementCount, int widthFinal);
+static void ApplyLineLayout(int indexFin, int elementCount, float widthFinal);
 
 void InitLayout(int windowWidth, int windowHeight) {
     
     DefineBegin(windowWidth, windowHeight);
 
-    Define(RECT_LAYOUT_BUTTON_OPEN_FOLDER, -1, BUTTON_HEIGHT);
-    Define(RECT_LAYOUT_BUTTON_SYNC_EXPLR, DPI_CONST(260), BUTTON_HEIGHT);
+    Define(
+        RECT_LAYOUT_BUTTON_OPEN_FOLDER, 
+        -1.0f,
+        BUTTON_HEIGHT
+    );
+    Define(
+        RECT_LAYOUT_BUTTON_SYNC_EXPLR,
+        260.0f, 
+        BUTTON_HEIGHT
+    );
     
     NextLine();
 
-    Define(RECT_LAYOUT_LIST_VIEW, -1, windowHeight - (PADDING + GAP) * 2 - BUTTON_HEIGHT - PROGRESS_BAR_HEIGHT);
-    
-    NextLine();
-
-    Define(RECT_LAYOUT_PROGRESS_BAR, -1, PROGRESS_BAR_HEIGHT);
+    Define(
+        RECT_LAYOUT_LIST_VIEW, 
+        -1.0f,
+        windowHeight - (PADDING + GAP) * 2 - BUTTON_HEIGHT
+    );
         
     DefineComplete();
 }
@@ -74,8 +81,8 @@ static void DefineBegin(int wWindow, int hWindow) {
     m_windowWidth = wWindow;
     m_windowHeight = wWindow;
 
-    PADDING = DPI_CONST(10);
-    GAP = DPI_CONST(10);
+    PADDING = 10.0f;
+    GAP = 10.0f;
 
     g_CurrentLineBuffer = 0;
     g_CursorX = PADDING;
@@ -110,7 +117,7 @@ static inline int CalculateElementWidth(int endIndex, int elementCount) {
     return 0;
 }
 
-static void ApplyLineLayout(int indexFin, int elementCount, int widthFinal) {
+static void ApplyLineLayout(int indexFin, int elementCount, float widthFinal) {
     int startIndex = (indexFin + 1) - elementCount;
 
     for (int j = startIndex; j <= indexFin; j++) {
@@ -148,13 +155,13 @@ static void DefineComplete() {
     }
 }
 
-static void Define(RectLayout rectTarget, int width, int height) {
+static void Define(RectLayout rectTarget, float width, float height) {
     g_buffers[rectTarget].width = width;
     g_buffers[rectTarget].height = height;
     g_buffers[rectTarget].line = g_CurrentLineBuffer;
 }
 
-static void Fill(RectLayout rectTarget, int width, int height) {
+static void Fill(RectLayout rectTarget, float width, float height) {
     
     g_rects[rectTarget]->left = g_CursorX;
     g_rects[rectTarget]->top = g_CursorY;
@@ -168,7 +175,7 @@ static void Fill(RectLayout rectTarget, int width, int height) {
 static inline void EndLine() {
     g_CursorX = PADDING;
     g_CursorY = PADDING + g_CursorY + g_CurrentLineHeight;
-    g_CurrentLineHeight = 0;
+    g_CurrentLineHeight = 0.0f;
 }
 
 static inline void NextLine() {

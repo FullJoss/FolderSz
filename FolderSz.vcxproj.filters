@@ -37,20 +37,29 @@
     <Filter Include="Source Files\core\cache">
       <UniqueIdentifier>{0f4b9f0d-3b3d-4f3f-81d8-be9f76248ddc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\ui\renderer">
-      <UniqueIdentifier>{8941d7da-9063-4c90-b151-dd15cbfc487e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files\ui\listview">
+    <Filter Include="Header Files\ui\components\listview">
       <UniqueIdentifier>{d7624935-e054-441f-a7bd-5e789c6b7e0f}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\ui\components">
       <UniqueIdentifier>{19411fb2-f059-4890-b38b-62aadfdd2085}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\ui\listview">
+    <Filter Include="Source Files\ui\components\listview">
       <UniqueIdentifier>{e5fdc32d-4985-4258-a029-c5cde612ecff}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\ui\listview\row">
+    <Filter Include="Header Files\ui\components\listview\row">
       <UniqueIdentifier>{658dc828-fe24-45df-8645-9c393797a642}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform\renderer">
+      <UniqueIdentifier>{8941d7da-9063-4c90-b151-dd15cbfc487e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform\window">
+      <UniqueIdentifier>{06529329-838b-4521-9c95-615effe9dbb3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\window">
+      <UniqueIdentifier>{6bb5d6a5-b71b-4d80-bfa0-5f8f626b8924}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ui\components">
+      <UniqueIdentifier>{f7f77ea1-1575-4afc-a4d7-96c5bc736cc2}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -75,13 +84,7 @@
     <ClCompile Include="src\ui\layout.c">
       <Filter>Source Files\ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\list_view.c">
-      <Filter>Source Files\ui</Filter>
-    </ClCompile>
     <ClCompile Include="src\ui\theme.c">
-      <Filter>Source Files\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="src\ui\button.c">
       <Filter>Source Files\ui</Filter>
     </ClCompile>
     <ClCompile Include="src\platform\choice_explorer.c">
@@ -124,16 +127,31 @@
       <Filter>Source Files\core\cache</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\renderer\renderer_win32.cpp">
-      <Filter>Source Files\ui\renderer</Filter>
+      <Filter>Source Files\platform\renderer</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\listview\listview_priv.c">
-      <Filter>Source Files\ui\listview</Filter>
+    <ClCompile Include="src\platform\win32\window_win32.c">
+      <Filter>Source Files\platform\window</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\listview\listview_ui.c">
-      <Filter>Source Files\ui\listview</Filter>
+    <ClCompile Include="src\platform\window\window_event.c">
+      <Filter>Source Files\platform\window</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\listview\listview_event.c">
-      <Filter>Source Files\ui\listview</Filter>
+    <ClCompile Include="src\ui\components\button.c">
+      <Filter>Source Files\ui\components</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\components\listview\listview_event.c">
+      <Filter>Source Files\ui\components\listview</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\components\listview\listview_priv.c">
+      <Filter>Source Files\ui\components\listview</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\components\listview\listview_ui.c">
+      <Filter>Source Files\ui\components\listview</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\components\base.c">
+      <Filter>Source Files\ui\components</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\window\window.c">
+      <Filter>Source Files\platform\window</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -149,13 +167,7 @@
     <ClInclude Include="includes\ui\layout.h">
       <Filter>Header Files\ui</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\list_view.h">
-      <Filter>Header Files\ui</Filter>
-    </ClInclude>
     <ClInclude Include="includes\ui\theme.h">
-      <Filter>Header Files\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="includes\ui\button.h">
       <Filter>Header Files\ui</Filter>
     </ClInclude>
     <ClInclude Include="includes\platform\choice_explorer.h">
@@ -209,26 +221,38 @@
     <ClInclude Include="includes\ui\geometry.h">
       <Filter>Header Files\ui</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\defs.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\platform\window.h">
+      <Filter>Header Files\platform\window</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\priv.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\platform\window\defs.h">
+      <Filter>Header Files\platform\window</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\ui.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\platform\window\event.h">
+      <Filter>Header Files\platform\window</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\event.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\ui\components\button.h">
+      <Filter>Header Files\ui\components</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\row\file.h">
-      <Filter>Header Files\ui\listview\row</Filter>
+    <ClInclude Include="includes\ui\components\base.h">
+      <Filter>Header Files\ui\components</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\ui_internal.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\ui\components\listview\row\file.h">
+      <Filter>Header Files\ui\components\listview\row</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\listview\priv_internal.h">
-      <Filter>Header Files\ui\listview</Filter>
+    <ClInclude Include="includes\ui\components\listview\defs.h">
+      <Filter>Header Files\ui\components\listview</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\components\listview\event.h">
+      <Filter>Header Files\ui\components\listview</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\components\listview\priv.h">
+      <Filter>Header Files\ui\components\listview</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\components\listview\ui.h">
+      <Filter>Header Files\ui\components\listview</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\components\listview\ui_internal.h">
+      <Filter>Header Files\ui\components\listview</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

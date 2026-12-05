@@ -1,6 +1,31 @@
-#include "listview/defs.h"
-#include "listview/event.h"
-#include "listview/priv.h"
+#include "components/listview/defs.h"
+#include "components/listview/event.h"
+#include "components/listview/priv.h"
+#include "components/listview/ui.h"
+
+ListView listview_create(LV_Column* column, size_t column_count) {
+    static VTableComponent vtbl = {
+        listview_on_mouse_left_down,
+        listview_on_mouse_left_up,
+        listview_on_mouse_dbl_click,
+        listview_on_mouse_move,
+        listview_on_mouse_wheel,
+        listview_on_key_down,
+        listview_draw
+    };
+
+    ListView lv = { 0 };
+    lv.b.type = COMP_TYPE_LISTVIEW;
+    lv.b.vtbl = &vtbl;
+    lv.columns.ptr = column;
+    lv.columns.count = column_count;
+    lv.columns.idx_hover = -1;
+    lv.columns.idx_sort = -1;
+    lv.rows.idx_hover = -1;
+    lv.rows.idx_select = -1;
+
+    return lv;
+}
 
 ActionResult listview_on_mouse_left_down(ListView* lv, PointF mouse) {
     // Title Header
@@ -135,22 +160,20 @@ ActionResult listview_on_key_down(ListView* lv, uint64_t keycode) {
     return ACT_RESULT_NOTHING;
 }
 
-void listview_update(ListView* lv, LV_Row_Vec* newlist) {
+void listview_update(ListView* lv, void* data, unsigned count) {
     // reinitialize
     lv->rows.idx_hover= -1;
     lv->rows.idx_select = -1;
     lv->columns.idx_hover = -1;
     lv->scrollPos = .0f;
 
-    unsigned nb_elem = (unsigned)newlist->count;
-
-    if (nb_elem <= 0) {
+    if (count <= 0) {
         lv->rows.count = 0;
     }
-    else if (newlist) {
+    else if (data) {
         // Transfert
-        lv->rows.ptr = newlist->data;
-        lv->rows.count = nb_elem;
+        lv->rows.ptr = data;
+        lv->rows.count = count;
 
         // Calcul 
         float totalContentH = lv->rows.count * (ROW_HEIGHT + ROW_GAP);
@@ -162,7 +185,19 @@ void listview_update(ListView* lv, LV_Row_Vec* newlist) {
         lv->maxScrollPos = max(0.0f, maxScrollPos);
         lv->maxThumbY = viewH - lv->sbThumbHeight;
         lv->enableScroll = lv->maxScrollPos > 0;
-
-        sort(lv);
     }
+}
+
+void listview_update_sub_rect(ListView* lv) {
+    for (size_t i = 0; i < lv->columns.count; i++) {
+        LV_Column* col = lv->columns.ptr + i;
+        col->width = rectF_width(&lv->b.bounds) * col->widthPercent;
+    }
+
+    lv->itemsArea = lv->b.bounds;
+    lv->itemsArea.top += COL_HEADER_HEIGHT;
+    lv->itemsArea.right -= SCROLLBAR_WIDTH;
+    
+    lv->sbTrack = lv->itemsArea;
+    lv->sbTrack.right = lv->b.bounds.right;
 }

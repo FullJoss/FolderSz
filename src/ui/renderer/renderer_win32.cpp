@@ -19,9 +19,6 @@ struct Renderer {
     D2D1_COLOR_F colors[IC_COUNT];
 };
 
-static inline void FillVarColorDark(D2D1_COLOR_F* colors);
-static inline void FillVarColorLight(D2D1_COLOR_F* colors);
-
 static int dark_mode_on = 1;
 static PointF dpi = { 96.0f, 96.0f };
 static ID2D1Bitmap* _cache_arr[1024] = { NULL };
@@ -29,9 +26,13 @@ static HIMAGELIST g_hImgList = NULL;
 
 extern "C"
 {
+    static inline void FillVarColorDark(D2D1_COLOR_F* colors);
+    static inline void FillVarColorLight(D2D1_COLOR_F* colors);
+    static inline ID2D1Bitmap* get_HICON(Renderer* r, int indexIcon);
+
     HRESULT InitDirectWrite(Renderer* renderer);
 
-    Renderer* renderer_create(HandleWindow handleWindow)
+    Renderer* renderer_create(void* handleWindow)
     {
         HWND hwnd = (HWND)handleWindow;
         if (!hwnd)
@@ -86,15 +87,15 @@ extern "C"
 
         renderer->target->GetDpi(&dpi.x, &dpi.y);
 
-        if (g_hImgList) return;
-
-        g_hImgList = (HIMAGELIST)SHGetFileInfoW(
-            L"C:\\",
-            FILE_ATTRIBUTE_DIRECTORY,
-            &sfi,
-            sizeof(sfi),
-            SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
-        );
+        if (!g_hImgList) {
+            g_hImgList = (HIMAGELIST)SHGetFileInfoW(
+                L"C:\\",
+                FILE_ATTRIBUTE_DIRECTORY,
+                &sfi,
+                sizeof(sfi),
+                SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
+            );
+        }
 
         return renderer;
 
@@ -184,7 +185,7 @@ error_init:
 
     void renderer_draw_os_image(Renderer* renderer, RectF rect, int indexIcon) {
         D2D1_RECT_F rectF = { rect.left, rect.top, rect.right, rect.bottom };
-        ID2D1Bitmap* icon = _get_hIcon(renderer, indexIcon);
+        ID2D1Bitmap* icon = get_HICON(renderer, indexIcon);
         renderer->target->DrawBitmap(icon, &rectF, 1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
     }
 
@@ -211,7 +212,7 @@ error_init:
     }
 
 
-    ID2D1Bitmap* _get_hIcon(Renderer* r, int indexIcon) {
+    static inline ID2D1Bitmap* get_HICON(Renderer* r, int indexIcon) {
         if (indexIcon < 0 || indexIcon >= 1024)
             return NULL;
 

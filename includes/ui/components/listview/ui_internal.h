@@ -1,6 +1,6 @@
 #pragma once
-#include "listview/defs.h"
-#include "listview/priv.h"
+#include "components/listview/defs.h"
+#include "components/listview/priv.h"
 
 static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bounds, int indexHover, int indexSort, bool isAscending);
 static inline void drawScrollBar(Renderer* r, ListView* lv, int viewHeight, int totalContentHeight);
@@ -80,7 +80,7 @@ static inline void moveRectHorizontal(RectF* rect, const RectF limit, float widt
 
 static inline void updateLvRect(ListView* lv) {
     RectF area = lv->itemsArea;
-    RectF bounds = lv->bounds;
+    RectF bounds = lv->b.bounds;
 
     // RectF
     lv->itemsArea = (RectF){

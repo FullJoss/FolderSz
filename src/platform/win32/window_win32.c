@@ -1,0 +1,190 @@
+#ifdef _WIN32
+#include "window.h"
+#include "window/event.h"
+#include "theme.h"
+#include <windows.h>
+#include <stdint.h>
+
+static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+Window* win_create(const wchar_t* title, unsigned width, unsigned height)
+{
+    Window* pWin = calloc(1, sizeof(Window));
+    if (!pWin) return NULL;
+
+    HINSTANCE hinstance = GetModuleHandle(NULL);
+
+    WNDCLASSW wc = { 0 };
+    wc.lpfnWndProc = MainWindowProc;
+    wc.hInstance = hinstance;
+    wc.hbrBackground = (HBRUSH)(COLOR_BACKGROUND+1);
+    wc.lpszClassName = L"WINDOW_SIMPLE";
+    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.hIcon = LoadIconW(hinstance, MAKEINTRESOURCEW(1));
+    wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+
+    RegisterClassW(&wc);
+
+    const POINT INITIAL_WINDOW_POS = { CW_USEDEFAULT , CW_USEDEFAULT };
+
+    DWORD styleFixe = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
+
+    UINT dpiTemp = GetDpiForSystem();
+    width = ((width * dpiTemp) + 48) / 96;
+    height = ((height * dpiTemp) + 48) / 96;
+
+    RECT rc = { 0, 0, width, height };
+    DWORD dwExStyle = 0;
+
+    AdjustWindowRectEx(&rc, styleFixe, FALSE, dwExStyle);
+
+    int g_Width = rc.right - rc.left;
+    int g_Height = rc.bottom - rc.top;
+
+    HWND temp = CreateWindowExW(
+        dwExStyle,
+        L"WINDOW_SIMPLE",
+        title,
+        styleFixe,
+        INITIAL_WINDOW_POS.x, INITIAL_WINDOW_POS.y,
+        g_Width, g_Height,
+        NULL,
+        NULL,
+        hinstance,
+        pWin
+    );
+
+    if (!temp) return NULL;
+
+    SetTitleWindowTheme(temp);
+
+    pWin->width = width;
+    pWin->height = height;
+    pWin->handle = temp;
+    pWin->dpi_coef = 96.0f / dpiTemp;
+
+    return pWin;
+}
+
+int win_run(Window* window) {
+    HWND hwnd = window->handle;
+    if (hwnd == NULL)
+    {
+        return 1;
+    }
+
+    ShowWindow(hwnd, SW_SHOWDEFAULT);
+
+    MSG msg = { 0 };
+    while (GetMessage(&msg, NULL, 0, 0) > 0)
+    {
+        TranslateMessage(&msg);
+        DispatchMessage(&msg);
+    }
+
+    return (UINT)(msg.lParam);
+}
+
+
+
+static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+    Window* window = (Window*)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
+    
+    static BOOL trackingMouse = FALSE;
+
+    float coefDPI = window ? window->dpi_coef : 1.0f;
+    
+    PointF pt_mouse = {
+        (float)GET_X_LPARAM(lParam) * coefDPI,
+        (float)GET_Y_LPARAM(lParam) * coefDPI
+    };
+
+    switch (uMsg)
+    {
+    case WM_CREATE:
+    {
+        CREATESTRUCT* pCreate = (CREATESTRUCT*)lParam;
+        window = (Window*)pCreate->lpCreateParams;
+        SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)window);
+        win_on_create(window);
+        return 0;
+    }
+    case WM_MOUSEMOVE: {
+        if (!trackingMouse) {
+            TRACKMOUSEEVENT tme;
+            tme.cbSize = sizeof(TRACKMOUSEEVENT);
+            tme.dwFlags = TME_LEAVE;
+            tme.hwndTrack = hwnd;
+            tme.dwHoverTime = HOVER_DEFAULT;
+
+            if (TrackMouseEvent(&tme)) {
+                trackingMouse = TRUE;
+            }
+        }
+
+        win_on_mouse_move(window, pt_mouse);
+        break;
+    }
+    case WM_DPICHANGED: {
+        int newDpiX = LOWORD(wParam);
+        int newDpiY = HIWORD(wParam);
+        win_on_set_dpi(window, newDpiX, newDpiY);
+        break;
+    }
+    case WM_SETTINGCHANGE: win_on_set_setting(window);
+        break;
+    case WM_MOUSELEAVE: win_on_mouse_leave(window);
+        break;
+
+    case WM_MOUSEWHEEL:
+    {
+        int wheelDelta = GET_WHEEL_DELTA_WPARAM(wParam);
+        float wheel = (float)wheelDelta / WHEEL_DELTA;
+        win_on_mouse_wheel(window, wheel);
+        return 0;
+    }
+    case WM_LBUTTONDBLCLK:
+    {
+        win_on_dbl_clk_left(window, pt_mouse);
+        return 0;
+    }
+    case WM_KEYDOWN:
+    {
+        win_on_key_down(window, wParam);
+        return 0;
+    }
+    case WM_LBUTTONDOWN:
+    {
+        win_on_mouse_down_left(window, pt_mouse);
+        break;
+    }
+    case WM_LBUTTONUP:
+    {
+        win_on_mouse_up_left(window, pt_mouse);
+        return 0;
+    }
+
+    case WM_PAINT:
+    {
+        PAINTSTRUCT ps;
+        BeginPaint(hwnd, &ps);
+        win_on_paint(window);
+        EndPaint(hwnd, &ps);
+        return 0;
+    }
+
+    case WM_DESTROY:
+    {
+        win_on_destroy(window);
+        PostQuitMessage(0);
+        return 0;
+    }
+    case WM_ERASEBKGND:
+        return 1;
+    }
+
+    return DefWindowProcW(hwnd, uMsg, wParam, lParam);
+}
+
+#endif

@@ -8,7 +8,6 @@
 
 #include "pch.h"
 
-#include "dpi.h"
 #include "theme.h"
 #include "wnd.h"
 #include "list_view.h"
@@ -18,6 +17,11 @@
 #include "event.h"
 #include "layout.h"
 #include "navigation.h"
+#include "window/defs.h"
+#include "window.h"
+#include "components/listview/defs.h"
+#include "components/listview/event.h"
+#include "components/button.h"
 
 #pragma comment(lib, "shlwapi.lib")
 #pragma comment(lib, "dwmapi.lib")
@@ -29,6 +33,13 @@
 
 HWND mainHwnd = NULL;
 
+typedef struct GUI GUI;
+struct GUI {
+    ListView lv;
+    Button btn_load_folder;
+    Button btn_sync_path;
+};
+
 int main()
 {
     ForceSharpWindowViaCode();
@@ -36,55 +47,49 @@ int main()
     InitTheme();
 
 
-    Button buttons[NB_BUTTON];
-    ListFileView list = { 0 };
-    ProgressBar progressBar = { 0 };
-    WindowDataInformation info = { buttons, &list, &progressBar, NB_BUTTON, WIN_WIDTH, WIN_HEIGHT };
-    mainHwnd = CreateMainWindow(L"JossFileSize", &info);
+    Window* window = win_create(L"FolderSz", WIN_WIDTH, WIN_HEIGHT);
+    mainHwnd = (HWND)(window->handle);
+    Renderer* rd2d1 = renderer_create(mainHwnd);
+    window->renderer = rd2d1;
 
-    buttons[0] = CreateButton(L"Open foler", OpenDialogFolder);
-    buttons[1] = CreateButton(L"Resynchronize with Explorer", LaunchChoiceExplorer);
+    /* ------------------------------------------------------------ */
+    LV_Column lv_column[2] = { 0 };
+    ListView lv = listview_create(&lv_column, 2);
 
-    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &buttons[0].bounds;
-    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &buttons[1].bounds;
-    g_rects[RECT_LAYOUT_LIST_VIEW] = &list.bounds;
-    g_rects[RECT_LAYOUT_PROGRESS_BAR] = &progressBar.bounds;
+    lv_column[0].name = L"Name";
+    lv_column[0].widthPercent = 0.7f;
+    lv_column[0].FuncComparison = CompareByName;
 
-    InitLayout(DPI_CONST(WIN_WIDTH), DPI_CONST(WIN_HEIGHT));
+    lv_column[1].name = L"Size";
+    lv_column[1].widthPercent = 0.3f;
+    lv_column[1].FuncComparison = CompareBySize;
 
-    list.OnDoubleClickRow = OnDoubleClickRow;
+    lv.on_dbl_click_item = OnDoubleClickRow;
+    lv.rows.size_item = sizeof(ElementFile);
 
+    win_push_comp(window, &lv);
 
+    /* ------------------------------------------------------------ */
+    Button btn_open_folder = btn_create(L"Open foler", OpenDialogFolder);
+    win_push_comp(window, &btn_open_folder);
 
-    ColumnListView columns[NB_LIST_COLUMN] = { 0 };
-    columns[0].name = L"Name";
-    columns[0].widthPercent = 0.7f;
-    columns[0].FuncComparison = CompareByName;
+    /* ------------------------------------------------------------ */
+    Button btn_sync_expl = btn_create(L"Resynchronize with Explorer", LaunchChoiceExplorer);
+    win_push_comp(window, &btn_sync_expl);
 
-    columns[1].name = L"Size";
-    columns[1].widthPercent = 0.3f;
-    columns[1].FuncComparison = CompareBySize;
-    
-    list.columns = columns;
-    list.n_columns = NB_LIST_COLUMN;
-    UpdateListViewWidthColumn(&list);
+    /* ------------------------------------------------------------ */
+    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &btn_open_folder.b.bounds;
+    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &btn_sync_expl.b.bounds;
+    g_rects[RECT_LAYOUT_LIST_VIEW] = &lv.b.bounds;
 
-    list.indexColSort = 1;
-    list.row_size = sizeof(ElementFile);
-
-
-    LaunchChoiceExplorer(mainHwnd, &info);
-
+    InitLayout(WIN_WIDTH, WIN_HEIGHT);
+    listview_update_sub_rect(&lv);
 
 
+    LaunchChoiceExplorer(mainHwnd, &lv);
 
 
-
-
-
-    int code = LaunchWindow(mainHwnd);
-
-    FreeListFileView(&list);
+    int code = win_run(window);
 
     FreeTheme();
 

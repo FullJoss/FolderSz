@@ -22,14 +22,6 @@ typedef int (*CallbackSort) (const void*, const void*, BOOL isAscending);
 typedef Vec(int)          IntVec;
 typedef Vec(void*)        PtrVec;
 
-typedef struct
-{
-    RECT bounds;
-    int state;
-    const wchar_t* text;
-    Callback on_click;
-} Button;
-
 typedef struct {
     int x, y;
     wchar_t text[MAX_PATH];
@@ -113,16 +105,6 @@ typedef struct {
     RECT bounds;
     float value;
 } ProgressBar;
-
-typedef struct
-{
-    Button* buttons;
-    ListFileView* lfv;
-    ProgressBar* progressBar;
-    int n_buttons;
-    int width;
-    int height;
-} WindowDataInformation;
 
 typedef enum {
     THRD_TASK_IDLE,

@@ -1,7 +1,7 @@
-#include "listview/priv.h"
+#include "components/listview/priv.h"
 
-static inline void customSort(PtrVec* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending);
-static inline void copyRawToVec(void* raw, size_t n, PtrVec* vec, size_t sizeElement);
+static inline void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending);
+static inline void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement);
 static inline void selectByDir(ListView* lv, int coef);
 
 int search_column_x_collision(LV_Columns* columns, float xmouse, float initial) {
@@ -17,6 +17,7 @@ int search_column_x_collision(LV_Columns* columns, float xmouse, float initial) 
 
 void sort(ListView* lv) {
     if (lv->rows.count <= 0) return;
+    //if (lv->columns.idx_sort < 0) return;
 
     lv->scrollPos = 0;
     LV_Column* col = lv->columns.ptr + lv->columns.idx_sort;
@@ -72,7 +73,7 @@ int search_item_by_coord(ListView* lv, float y) {
     return newhoverI;
 }
 
-static void customSort(PtrVec* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending) {
+static void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending) {
 
     for (size_t i = 0; i < nb - 1; i++) {
 
@@ -98,7 +99,7 @@ static void customSort(PtrVec* tab, size_t nb, size_t sizeElem, CallbackSort fun
     }
 }
 
-static inline void copyRawToVec(void* raw, size_t n, PtrVec* vec, size_t sizeElement) {
+static inline void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement) {
     vec->count = n;
     VecUpdateCapacity(vec, n);
 

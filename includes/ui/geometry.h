@@ -13,15 +13,15 @@ typedef struct {
 	float y;
 } PointF;
 
-float rectF_height(RectF* rect) {
+static inline float rectF_height(RectF* rect) {
 	return rect->bottom - rect->top;
 }
 
-float rectF_width(RectF* rect) {
+static inline float rectF_width(RectF* rect) {
 	return rect->right - rect->left;
 }
 
-bool pt_in_rectF(const RectF* rect, PointF p) {
+static inline bool pt_in_rectF(const RectF* rect, PointF p) {
 	if (!rect) return false;
 
 	return (p.x >= rect->left && p.x < rect->right &&
