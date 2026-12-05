@@ -7,7 +7,7 @@
 
 
 #include "pch.h"
-
+#include "dpi.h"
 #include "theme.h"
 #include "wnd.h"
 #include "list_view.h"
@@ -42,7 +42,7 @@ struct GUI {
 
 int main()
 {
-    ForceSharpWindowViaCode();
+    force_sharp_window();
 
     InitTheme();
 

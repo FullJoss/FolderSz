@@ -5,31 +5,48 @@
  * See LICENSE file in the project root for details.
  */
 
-
+#ifdef _WIN32
 #include "dpi.h"
 
-void ForceSharpWindowViaCode(void)
+void force_sharp_window(void)
 {
-    // Per-Monitor Method
+    HMODULE hUser32 = GetModuleHandleW(L"user32.dll");
+
+    // 1. Per-Monitor V2 (Windows 10 1703+)
+    if (hUser32)
+    {
+        typedef BOOL(WINAPI* SetProcessDpiAwarenessContextProc)(DPI_AWARENESS_CONTEXT);
+        SetProcessDpiAwarenessContextProc pSetDpiV2 =
+            (SetProcessDpiAwarenessContextProc)GetProcAddress(hUser32, "SetProcessDpiAwarenessContext");
+        if (pSetDpiV2 && pSetDpiV2(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+        {
+            return;
+        }
+    }
+
+    // 2. Per-Monitor V1 (Windows 8.1+)
     HMODULE hShcore = GetModuleHandleW(L"shcore.dll");
     if (!hShcore)
         hShcore = LoadLibraryW(L"shcore.dll");
 
     if (hShcore)
     {
+        typedef enum
+        {
+            PROCESS_DPI_UNAWARE = 0,
+            PROCESS_SYSTEM_DPI_AWARE = 1,
+            PROCESS_PER_MONITOR_DPI_AWARE = 2
+        } PROCESS_DPI_AWARENESS;
+        typedef HRESULT(WINAPI* SetProcessDpiAwarenessProc)(PROCESS_DPI_AWARENESS);
         SetProcessDpiAwarenessProc pSetDpi =
             (SetProcessDpiAwarenessProc)GetProcAddress(hShcore, "SetProcessDpiAwareness");
-        if (pSetDpi)
+        if (pSetDpi && SUCCEEDED(pSetDpi(PROCESS_PER_MONITOR_DPI_AWARE)))
         {
-            if (SUCCEEDED(pSetDpi(PROCESS_PER_MONITOR_DPI_AWARE)))
-            {
-                return;
-            }
+            return;
         }
     }
 
-    // SystemAware Method
-    HMODULE hUser32 = GetModuleHandleW(L"user32.dll");
+    // 3. System Aware (Windows Vista / 7)
     if (hUser32)
     {
         BOOL(WINAPI * pSetDpiOld)(void) =
@@ -39,26 +56,10 @@ void ForceSharpWindowViaCode(void)
             pSetDpiOld();
         }
     }
-
-
 }
 
-int GetFontHeightDPI(HWND hwnd, HFONT font) {
-    HDC hdcLocal = GetDC(hwnd);
-    HFONT hOldFont = (HFONT)SelectObject(hdcLocal, font);
-
-    TEXTMETRICW tm;
-    GetTextMetricsW(hdcLocal, &tm);
-
-    int textRenderHeight = tm.tmHeight;
-
-    SelectObject(hdcLocal, hOldFont);
-    ReleaseDC(hwnd, hdcLocal);
-
-    return textRenderHeight;
-}
-
-int GetDpiForWindowSafe(HWND hwnd) {
+int get_dpi_for_window(void* windowHandle) {
+    HWND hwnd = windowHandle;
     HMODULE hUser32 = GetModuleHandleW(L"user32.dll");
     if (hUser32) {
         typedef UINT(WINAPI* PFN_GetDpiForWindow)(HWND);
@@ -67,6 +68,7 @@ int GetDpiForWindowSafe(HWND hwnd) {
             return pGetDpi(hwnd);
         }
     }
-    // Fallback 
+
     return 96;
 }
+#endif
