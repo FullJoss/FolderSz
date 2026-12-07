@@ -109,6 +109,10 @@ ActionResult listview_on_mouse_move(ListView* lv, PointF mouse) {
             return ACT_RESULT_REDRAW;
         }
     }
+    else if (lv->columns.idx_hover != -1) {
+        lv->columns.idx_hover = -1;
+        return ACT_RESULT_REDRAW;
+    }
 
     // Scroll Mode : ON
     if (lv->isDraggingScroll && lv->enableScroll) {

@@ -2,11 +2,21 @@
 
 
 ActionResult comp_mouse_move(Component* comp, PointF mouse) {
+    StateComponent newstate = COMP_STATE_IDLE;
+    ActionResult result = ACT_RESULT_NOTHING;
+
     if (pt_in_rectF(&comp->bounds, mouse)) {
-        comp->state = (comp->state != COMP_STATE_IDLE) ? comp->state : COMP_STATE_HOVER;
-        return comp->vtbl->on_mouse_move(comp, mouse);
+        newstate = COMP_STATE_HOVER;
+        if (comp->vtbl->on_mouse_move)
+            result = comp->vtbl->on_mouse_move(comp, mouse);
+    } 
+
+    if (comp->state != newstate) {
+        comp->state = newstate;
+        result |= ACT_RESULT_REDRAW;
     }
-    return ACT_RESULT_NOTHING;
+
+    return result;
 }
 
 ActionResult comp_mouse_down_left(Component* comp, PointF mouse) {

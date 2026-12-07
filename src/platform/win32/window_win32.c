@@ -86,7 +86,6 @@ int win_run(Window* window) {
 }
 
 
-
 static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     Window* window = (Window*)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
@@ -100,6 +99,7 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
         (float)GET_Y_LPARAM(lParam) * coefDPI
     };
 
+    ActionResult actList = ACT_RESULT_NOTHING;
     switch (uMsg)
     {
     case WM_CREATE:
@@ -111,7 +111,7 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
         return 0;
     }
     case WM_MOUSEMOVE: {
-        if (!trackingMouse) {
+        if (window && !window->mouse_track) {
             TRACKMOUSEEVENT tme;
             tme.cbSize = sizeof(TRACKMOUSEEVENT);
             tme.dwFlags = TME_LEAVE;
@@ -119,7 +119,7 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
             tme.dwHoverTime = HOVER_DEFAULT;
 
             if (TrackMouseEvent(&tme)) {
-                trackingMouse = TRUE;
+                window->mouse_track = true;
             }
         }
 
@@ -134,7 +134,9 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     }
     case WM_SETTINGCHANGE: win_on_set_setting(window);
         break;
-    case WM_MOUSELEAVE: win_on_mouse_leave(window);
+    case WM_MOUSELEAVE: 
+        window->mouse_track = false;
+        win_on_mouse_leave(window);
         break;
 
     case WM_MOUSEWHEEL:
@@ -185,6 +187,24 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     }
 
     return DefWindowProcW(hwnd, uMsg, wParam, lParam);
+}
+
+void window_invalidate(Window* window) {
+    InvalidateRect(window->handle, NULL, FALSE);
+}
+
+void window_beep(Window* window) {
+    MessageBeep(MB_ICONWARNING);
+}
+
+void window_track_mouse_start(Window* window) {
+    SetCapture(window->handle);
+}
+
+void window_track_mouse_stop(Window* window) {
+    if (GetCapture() == window->handle) {
+        ReleaseCapture();
+    }
 }
 
 #endif

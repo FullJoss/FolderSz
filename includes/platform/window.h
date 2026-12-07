@@ -6,5 +6,10 @@
 Window* win_create(const wchar_t* title, unsigned width, unsigned height);
 int win_run(Window* window);
 
+void window_invalidate(Window* window);
+void window_beep(Window* window);
+void window_track_mouse_start(Window* window);
+void window_track_mouse_stop(Window* window);
+
 void win_reserve_comp(Window* win, size_t nElement);
 void win_push_comp(Window* win, Component* comp);

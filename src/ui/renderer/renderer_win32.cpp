@@ -32,8 +32,6 @@ extern "C"
     static inline void FillVarColorLight(D2D1_COLOR_F* colors);
     static inline ID2D1Bitmap* get_HICON(Renderer* r, int indexIcon);
 
-    HRESULT InitDirectWrite(Renderer* renderer);
-
     Renderer* renderer_create(void* handleWindow)
     {
         HWND hwnd = (HWND)handleWindow;

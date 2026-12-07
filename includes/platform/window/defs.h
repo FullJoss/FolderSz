@@ -18,6 +18,8 @@ typedef struct Window {
 	unsigned height;
 	float dpi_coef;
 
+	bool mouse_track;
+
 	ThrdWorker worker;
 	WindowContext ctx;
 } Window;

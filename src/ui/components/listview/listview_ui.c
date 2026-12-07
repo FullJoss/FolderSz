@@ -19,11 +19,10 @@ void listview_draw(ListView* lv, Renderer* r) {
         rowBounds.left = lv->itemsArea.left;
         rowBounds.right = lv->itemsArea.right;
 
-
         renderer_clip_rect_push(r, lv->itemsArea);
 
         //IndexRange i_range = getIndexRange(lv, &rcPaint);
-        for (int i = 0; i <= lv->rows.count; i++) {
+        for (int i = 0; i < lv->rows.count; i++) {
             rowBounds.top = lv->itemsArea.top + (i * (ROW_HEIGHT + ROW_GAP)) - lv->scrollPos;
             rowBounds.bottom = rowBounds.top + ROW_HEIGHT;
 
@@ -32,7 +31,11 @@ void listview_draw(ListView* lv, Renderer* r) {
             
             if (i == lv->rows.idx_select) {
                 renderer_fill_rect(r, rowBounds, IC_LV_ROW_SELECT);
+                rowBounds.left += 1.0f;
+                rowBounds.right -= 1.0f;
                 renderer_draw_rect(r, rowBounds, IC_LV_ROW_SELECT_BORDER, 1.0f);
+                rowBounds.left -= 1.0f;
+                rowBounds.right += 1.0f;
             }
             else if (i == lv->rows.idx_hover)
                 renderer_fill_rect(r, rowBounds, IC_LV_ROW_HOVER);
