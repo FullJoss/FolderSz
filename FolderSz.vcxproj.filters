@@ -49,9 +49,6 @@
     <Filter Include="Header Files\ui\components\listview\row">
       <UniqueIdentifier>{658dc828-fe24-45df-8645-9c393797a642}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\platform\renderer">
-      <UniqueIdentifier>{8941d7da-9063-4c90-b151-dd15cbfc487e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\platform\window">
       <UniqueIdentifier>{06529329-838b-4521-9c95-615effe9dbb3}</UniqueIdentifier>
     </Filter>
@@ -60,6 +57,12 @@
     </Filter>
     <Filter Include="Header Files\ui\components">
       <UniqueIdentifier>{f7f77ea1-1575-4afc-a4d7-96c5bc736cc2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ui\renderer">
+      <UniqueIdentifier>{b9504aa8-4f1e-4fac-bf29-ec03fac32362}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\ui\renderer">
+      <UniqueIdentifier>{80b7078a-9f16-4a78-8202-ca3d0ff03232}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -126,9 +129,6 @@
     <ClCompile Include="src\core\cache\cache_priv.c">
       <Filter>Source Files\core\cache</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\renderer\renderer_win32.cpp">
-      <Filter>Source Files\platform\renderer</Filter>
-    </ClCompile>
     <ClCompile Include="src\platform\win32\window_win32.c">
       <Filter>Source Files\platform\window</Filter>
     </ClCompile>
@@ -152,6 +152,12 @@
     </ClCompile>
     <ClCompile Include="src\platform\window\window.c">
       <Filter>Source Files\platform\window</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\renderer\renderer_win32_font.cpp">
+      <Filter>Source Files\ui\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\renderer\renderer_win32.cpp">
+      <Filter>Source Files\ui\renderer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -215,9 +221,6 @@
     <ClInclude Include="includes\core\cache.h">
       <Filter>Header Files\core</Filter>
     </ClInclude>
-    <ClInclude Include="includes\ui\renderer.h">
-      <Filter>Header Files\ui</Filter>
-    </ClInclude>
     <ClInclude Include="includes\ui\geometry.h">
       <Filter>Header Files\ui</Filter>
     </ClInclude>
@@ -253,6 +256,12 @@
     </ClInclude>
     <ClInclude Include="includes\ui\components\listview\ui_internal.h">
       <Filter>Header Files\ui\components\listview</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\renderer.h">
+      <Filter>Header Files\ui\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\renderer\win32\font.h">
+      <Filter>Header Files\ui\renderer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

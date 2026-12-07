@@ -1,5 +1,6 @@
 #ifdef _WIN32
 #include "renderer.h"
+#include "renderer/win32/font.h"
 #include <windows.h>
 #include <d2d1.h>
 #include <dwrite.h>
@@ -13,10 +14,7 @@ struct Renderer {
     ID2D1HwndRenderTarget* target;
     ID2D1SolidColorBrush* brush;
 
-    IDWriteFactory* pDWriteFactory;
-    IDWriteTextFormat* pTextFormat;
-
-    float font_size;
+    Font font;
 
     D2D1_COLOR_F colors[IC_COUNT];
 };
@@ -25,6 +23,8 @@ static int dark_mode_on = 1;
 static PointF dpi = { 96.0f, 96.0f };
 static ID2D1Bitmap* _cache_arr[1024] = { NULL };
 static HIMAGELIST g_hImgList = NULL;
+
+static inline void drawText(Renderer* renderer, IDWriteTextLayout* layout, RectF rect, ColorIndex color);
 
 extern "C"
 {
@@ -85,7 +85,12 @@ extern "C"
         if (FAILED(hr))
             goto error_init;
 
-        InitDirectWrite(renderer);
+        if (dark_mode_on == 1) {
+            FillVarColorDark(renderer->colors);
+        }
+        else {
+            FillVarColorLight(renderer->colors);
+        }
 
         renderer->target->GetDpi(&dpi.x, &dpi.y);
 
@@ -98,6 +103,8 @@ extern "C"
                 SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
             );
         }
+
+        font_init(&renderer->font, 14.0f);
         
         return renderer;
 
@@ -129,11 +136,7 @@ error_init:
             renderer->factory = NULL;
         }
 
-        if (renderer->pDWriteFactory)
-        {
-            renderer->pDWriteFactory->Release();
-            renderer->pDWriteFactory = NULL;
-        }
+        font_dispose(&renderer->font);
 
         free(renderer);
         renderer = NULL;
@@ -141,6 +144,7 @@ error_init:
 
     void renderer_begin_draw(Renderer* renderer) {
         renderer->target->BeginDraw();
+        renderer->target->Clear(renderer->colors[IC_WINDOW_COLOR]);
     }
 
     void renderer_end_draw(Renderer* renderer) {
@@ -173,16 +177,15 @@ error_init:
         renderer->target->DrawRectangle(&rectF, renderer->brush, size, NULL);
     }
 
-    void renderer_draw_text(Renderer* renderer, const wchar_t* text, RectF rect, ColorIndex color) {
-        D2D1_RECT_F rectF = { rect.left, rect.top, rect.right, rect.bottom };
-        renderer->brush->SetColor(renderer->colors[color]);
-        renderer->target->DrawTextW(
-            text,
-            static_cast<UINT32>(wcslen(text)),
-            renderer->pTextFormat,
-            rectF,
-            renderer->brush
-        );
+    void renderer_text(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color) {
+        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect);
+        drawText(renderer, layout, rect, color);
+    }
+
+    void renderer_text_centered(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color) {
+        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect);
+        layout->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        drawText(renderer, layout, rect, color);
     }
 
     void renderer_draw_os_image(Renderer* renderer, RectF rect, int indexIcon) {
@@ -271,50 +274,19 @@ error_init:
         return _cache_arr[indexIcon];
     }
 
-    HRESULT InitDirectWrite(Renderer* renderer) {
-        HRESULT hr = DWriteCreateFactory(
-            DWRITE_FACTORY_TYPE_SHARED,
-            __uuidof(IDWriteFactory),
-            reinterpret_cast<IUnknown**>(&renderer->pDWriteFactory)
-        );
-
-        if (FAILED(hr)) return hr;
-
-        renderer->font_size = 16.0f;
-
-        hr = renderer->pDWriteFactory->CreateTextFormat(
-            L"Segoe UI",
-            nullptr,
-            DWRITE_FONT_WEIGHT_NORMAL,
-            DWRITE_FONT_STYLE_NORMAL,
-            DWRITE_FONT_STRETCH_NORMAL,
-            renderer->font_size,
-            L"fr-FR",
-            &renderer->pTextFormat
-        );
-
-        if (SUCCEEDED(hr)) {
-            renderer->pTextFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-            renderer->pTextFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-        }
-
-        if (dark_mode_on == 1) {
-            FillVarColorDark(renderer->colors);
-        }
-        else {
-            FillVarColorLight(renderer->colors);
-        }
-
-        return hr;
-    }
-
     PointF renderer_get_dpi() {
         return dpi;
     }
 }
-#endif
 
-
+static inline void drawText(Renderer* renderer, IDWriteTextLayout* layout, RectF rect, ColorIndex color) {
+    float centreRectY = (rect.top + rect.bottom) / 2.0f;
+    float x = rect.left;
+    float y = centreRectY - renderer->font.offsetY;
+    
+    renderer->brush->SetColor(renderer->colors[color]);
+    renderer->target->DrawTextLayout(D2D1::Point2F(x, y), layout, renderer->brush);
+}
 
 static inline void FillVarColorDark(D2D1_COLOR_F *colors) {
 
@@ -362,3 +334,5 @@ static inline void FillVarColorLight(D2D1_COLOR_F* colors) {
     colors[IC_TEXT] = { 0.0f, 0.0f, 0.0f };
     colors[IC_TEXT_MUTED] = { 88 / 255.0f, 97 / 255.0f, 102 / 255.0f };
 }
+
+#endif

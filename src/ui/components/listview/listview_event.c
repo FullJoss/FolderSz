@@ -193,7 +193,7 @@ void listview_update_sub_rect(ListView* lv) {
         LV_Column* col = lv->columns.ptr + i;
         col->width = rectF_width(&lv->b.bounds) * col->widthPercent;
 
-        col->padding.left = 2.0f;
+        col->padding.left = 12.0f;
     }
 
     lv->headRect = lv->b.bounds;

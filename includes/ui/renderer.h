@@ -13,7 +13,8 @@ extern "C" {
 	void renderer_end_draw(Renderer* renderer);
 	void renderer_fill_rect(Renderer* renderer, RectF rect, ColorIndex color);
 	void renderer_draw_rect(Renderer* renderer, RectF rect, ColorIndex color, float size);
-	void renderer_draw_text(Renderer* renderer, const wchar_t* text, RectF rect, ColorIndex color);
+	void renderer_text(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color);
+	void renderer_text_centered(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color);
 	void renderer_draw_os_image(Renderer* renderer, RectF rect, int indexIcon);
 	void renderer_draw_arrow(Renderer* renderer, float xCenter, float yCenter, bool ascending);
 	PointF renderer_get_dpi();

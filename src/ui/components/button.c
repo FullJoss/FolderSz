@@ -43,7 +43,7 @@ void btn_draw(Button* button, Renderer* renderer) {
 
 	renderer_fill_rect(renderer, button->b.bounds, icBg);
 	renderer_draw_rect(renderer, button->b.bounds, icBr, 1.0f);
-	renderer_draw_text(renderer, button->text, button->b.bounds, IC_TEXT);
+	renderer_text_centered(renderer, button->text, button->b.bounds, IC_TEXT);
 }
 
 static inline ColorIndex getColorBackground(StateComponent state) {

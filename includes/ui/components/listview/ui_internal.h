@@ -33,8 +33,10 @@ static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bound
     RectF textZone = headerZone;
 
     for (int i = 0; i < columns->count; i++) {
-        moveRectHorizontal(&titleZone, bounds, columns->ptr[i].width, lastX);
-        moveRectHorizontal(&textZone, bounds, columns->ptr[i].width, lastX + padding_left);
+        LV_Column* column = columns->ptr + i;
+
+        moveRectHorizontal(&titleZone, bounds, column->width, lastX);
+        moveRectHorizontal(&textZone, bounds, column->width, lastX + column->padding.left);
 
         if (i == indexHover)
             renderer_fill_rect(r, titleZone, IC_LV_HEAD_HOVER);
@@ -47,8 +49,8 @@ static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bound
             renderer_draw_arrow(r, xCenter, yCenter, isAscending);
         }
 
-        renderer_draw_text(r, columns->ptr[i].name, textZone, IC_TEXT);
-        lastX += columns->ptr[i].width;
+        renderer_text(r, column->name, textZone, IC_TEXT);
+        lastX += column->width;
     }
 }
 

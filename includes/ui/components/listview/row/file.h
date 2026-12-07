@@ -42,7 +42,7 @@ void lv_draw_row_file(Renderer* r, LV_Columns* cols, void* rowraw, RectF* bounds
         ColorIndex text_color = row->flags & ElementDirWithoutSize ? IC_TEXT_MUTED : IC_TEXT;
         wchar_t* text_row = row->base.text + row->base.idx_text_column[i];
 
-        renderer_draw_text(r, text_row, textBounds, text_color);
+        renderer_text(r, text_row, textBounds, text_color);
 
         x += width + gap;
     }

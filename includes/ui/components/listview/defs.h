@@ -20,7 +20,7 @@ typedef Vec(LV_Row_Base) Vec_LV_Row;
 #define ARROW_WIDTH             10.0f
 #define ARROW_HEIGHT             6.0f
 #define ARROW_MARGE_RIGHT       10.0f
-#define COL_HEADER_HEIGHT       34.0f
+#define COL_HEADER_HEIGHT       30.0f
 #define SCROLLBAR_WIDTH         14.0f
 #define MIN_THUMB_HEIGHT        20.0f
 
