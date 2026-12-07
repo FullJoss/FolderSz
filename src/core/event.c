@@ -8,7 +8,6 @@
 
 #include "pch.h"
 #include "event.h"
-#include "list_view.h"
 #include "dialog.h"
 #include "choice_explorer.h"
 #include "threadManager.h"

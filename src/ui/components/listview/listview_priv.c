@@ -1,7 +1,6 @@
 #include "components/listview/priv.h"
 
 static inline void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending);
-static inline void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement);
 static inline void selectByDir(ListView* lv, int coef);
 
 int search_column_x_collision(LV_Columns* columns, float xmouse, float initial) {
@@ -99,7 +98,7 @@ static void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort fu
     }
 }
 
-static inline void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement) {
+void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement) {
     vec->count = n;
     VecUpdateCapacity(vec, n);
 

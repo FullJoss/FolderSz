@@ -9,6 +9,7 @@
 #pragma once
 #include "type.h"
 #include "vector.h"
+#include "components/listview/defs.h"
 
 #define MAX_LISTVIEW_ELEMENT 5
 
@@ -26,7 +27,7 @@ void AsyncScanFolders(void* arg);
 
 FileVec* ScanFilePath(const wchar_t *dossierPath);
 
-void OnDoubleClickRow(HWND hwnd, ListFileView* lfv);
+void OnDoubleClickRow(HWND hwnd, ListView* lv);
 
 static inline void AddFlagsElement(ElementFile *element, ElementFlags flag)
 {

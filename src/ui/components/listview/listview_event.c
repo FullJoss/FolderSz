@@ -175,6 +175,8 @@ void listview_update(ListView* lv, void* data, unsigned count) {
         lv->rows.ptr = data;
         lv->rows.count = count;
 
+        copyRawToVec(lv->rows.ptr, lv->rows.count, &lv->sortedRows, lv->rows.size_item);
+
         // Calcul 
         float totalContentH = lv->rows.count * (ROW_HEIGHT + ROW_GAP);
         float viewH = rectF_height(&lv->itemsArea);

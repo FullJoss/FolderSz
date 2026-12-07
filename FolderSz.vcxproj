@@ -169,6 +169,7 @@
     <ClCompile Include="src\ui\components\listview\listview_event.c" />
     <ClCompile Include="src\ui\components\listview\listview_priv.c" />
     <ClCompile Include="src\ui\components\listview\listview_ui.c" />
+    <ClCompile Include="src\ui\components\listview\row\listview_row_file.c" />
     <ClCompile Include="src\ui\layout.c" />
     <ClCompile Include="src\ui\progressBar.c" />
     <ClCompile Include="src\ui\renderer\renderer_win32_font.cpp" />

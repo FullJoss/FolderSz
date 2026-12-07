@@ -1,22 +1,21 @@
 #include "event.h"
 #include "navigation.h"
 #include "feature.h"
-#include "list_view.h"
 #include "dialog.h"
 #include "backend.h"
 
 static void BackParentDirectory(wchar_t* path);
 static inline size_t LastAntiSlashSearch(wchar_t* path, size_t len);
 static inline void CutPath(wchar_t* path, size_t index);
-static inline void ExploreDir(HWND hwnd, wchar_t* path, ListFileView* lfv);
-static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffer, ListFileView* lfv);
+static inline void ExploreDir(HWND hwnd, wchar_t* path, ListView* lv);
+static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffer, ListView* lv);
 
-void OnDoubleClickRow(HWND hwnd, ListFileView* lfv) {
+void OnDoubleClickRow(HWND hwnd, ListView* lv) {
 
-    if (lfv->indexRowSelect < 0 || (unsigned)lfv->indexRowSelect >= lfv->n_rows)
+    if (lv->rows.idx_select < 0 || lv->rows.idx_select >= lv->rows.count)
         return;
 
-    ElementFile* elem = lfv->sortedRows.data[lfv->indexRowSelect];
+    ElementFile* elem = lv->sortedRows.data[lv->rows.idx_select];
 
     if (elem->flags & (ElementCache | ElementPartition)) {
         return;
@@ -28,13 +27,13 @@ void OnDoubleClickRow(HWND hwnd, ListFileView* lfv) {
 
     if (elem->flags & ElementParentDirectory) {
         BackParentDirectory(bufferCurrentPath);
-        ExploreDir(hwnd, bufferCurrentPath, lfv);
+        ExploreDir(hwnd, bufferCurrentPath, lv);
         return;
     }
     
     PathCombineW(buffer, bufferCurrentPath, elem->name);
     
-    ExploreOrExecute(hwnd, elem, buffer, lfv);
+    ExploreOrExecute(hwnd, elem, buffer, lv);
 }
 
 static void BackParentDirectory(wchar_t* path) {
@@ -65,7 +64,7 @@ static inline size_t LastAntiSlashSearch(wchar_t *path, size_t len) {
     return 0;
 }
 
-static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffer, ListFileView* lfv) {
+static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffer, ListView* lv) {
     if (elem->flags & ElementDirectory) {
 
         if (elem->flags & ElementSystem) {
@@ -74,7 +73,7 @@ static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffe
                 return;
         }
 
-        ExploreDir(hwnd, buffer, lfv);
+        ExploreDir(hwnd, buffer, lv);
     }
     else {
         SHELLEXECUTEINFOW sei = GetShellExecInfo(hwnd, buffer);
@@ -86,8 +85,8 @@ static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffe
     }
 }
 
-static inline void ExploreDir(HWND hwnd, wchar_t* path, ListFileView* lfv) {
-    StartScanFolder(hwnd, path, lfv);
+static inline void ExploreDir(HWND hwnd, wchar_t* path, ListView* lv) {
+    StartScanFolder(hwnd, path, lv);
 }
 
 static inline void CutPath(wchar_t* path, size_t index) {

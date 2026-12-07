@@ -10,7 +10,6 @@
 #include "dpi.h"
 #include "theme.h"
 #include "wnd.h"
-#include "list_view.h"
 #include "choice_explorer.h"
 #include "dialog.h"
 #include "feature.h"
@@ -21,6 +20,7 @@
 #include "window.h"
 #include "components/listview/defs.h"
 #include "components/listview/event.h"
+#include "components/listview/row/file.h"
 #include "components/button.h"
 
 #pragma comment(lib, "shlwapi.lib")
@@ -66,6 +66,7 @@ int main()
 
     lv.on_dbl_click_item = OnDoubleClickRow;
     lv.rows.size_item = sizeof(ElementFile);
+    lv.on_draw_item = lv_draw_row_file;
     g_rects[RECT_LAYOUT_LIST_VIEW] = &lv.b.bounds;
 
     win_push_comp(window, &lv);

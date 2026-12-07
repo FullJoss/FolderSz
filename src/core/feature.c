@@ -8,7 +8,6 @@
 
 #include "pch.h"
 #include "feature.h"
-#include "list_view.h"
 #include "cache.h"
 #include "dialog.h"
 #include "backend.h"

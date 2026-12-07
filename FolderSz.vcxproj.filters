@@ -64,6 +64,9 @@
     <Filter Include="Source Files\ui\renderer">
       <UniqueIdentifier>{80b7078a-9f16-4a78-8202-ca3d0ff03232}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\ui\components\listview\row">
+      <UniqueIdentifier>{1572a06b-63a4-4089-8bed-8efa2dbcc713}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c">
@@ -158,6 +161,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\renderer\renderer_win32.cpp">
       <Filter>Source Files\ui\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\components\listview\row\listview_row_file.c">
+      <Filter>Source Files\ui\components\listview\row</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

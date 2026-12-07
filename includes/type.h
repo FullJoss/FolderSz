@@ -11,7 +11,6 @@
 #include "geometry.h"
 
 typedef void (*Callback) (HWND, void*);
-typedef int (*CallbackSort) (const void*, const void*, BOOL isAscending);
 
 #define Vec(T) struct { \
     T*     data;        \
@@ -39,14 +38,6 @@ typedef struct {
     void* item;
 } RowListView;
 
-typedef struct {
-    RECT padding;
-    const wchar_t* name;
-    int width;
-    float widthPercent;
-    CallbackSort FuncComparison;
-} ColumnListView;
-
 typedef enum
 {
     ElementInvalid = 0,      
@@ -69,36 +60,6 @@ typedef struct
 
 typedef Vec(ElementFile)  FileVec;
 typedef Vec(ElementFile*) FilePtrVec;
-
-typedef struct {
-    RectF bounds;
-    RectF itemsArea;
-    RectF sbTrack;
-    RectF headRect;
-
-    PtrVec sortedRows;
-    ColumnListView* columns;
-    void* rows;
-    size_t row_size;
-    
-    BOOL isDraggingScroll;
-    BOOL enableScroll;
-    BOOL ascendingSort;
-    
-    int scrollPos;
-    int maxScrollPos;
-    int dragYOffset;
-    int indexRowHover;
-    int indexColHover;
-    int indexColSort;
-    int indexRowSelect;
-    int sbThumbHeight;
-    int maxThumbY;
-    unsigned int n_columns;
-    unsigned int n_rows;
-
-    void (*OnDoubleClickRow) (HWND hwnd, void* self);
-} ListFileView;
 
 typedef struct {
     wchar_t text[32];
