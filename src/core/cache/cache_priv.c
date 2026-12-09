@@ -31,7 +31,7 @@ CacheStatus cache_find_size(uint64_t hash, uint32_t dateActuelle, uint64_t* outT
     size_t index = (size_t)(hash % MAX_CACHE_ENTRIES);
     if (!move_cursor_index(&index, hash))
     {
-        MessageBox_View(L"Critical error: The hash table is full!");
+        messageBox_view(L"Critical error: The hash table is full!");
         return CACHE_STATUS_ERROR;
     }
 
@@ -55,7 +55,7 @@ void cache_update(uint64_t hash, uint64_t size, uint32_t time) {
     size_t depart = index;
 
     if (move_cursor_index(&index, hash) == false) {
-        MessageBox_View(L"Erreur critique : La table de hachage est pleine !");
+        messageBox_view(L"Erreur critique : La table de hachage est pleine !");
         return;
     }
 

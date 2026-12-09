@@ -3,7 +3,14 @@
 #include "components/listview/priv.h"
 #include "components/listview/ui.h"
 
-ListView listview_create(LV_Column* column, size_t column_count) {
+static ActionResult listview_on_mouse_left_down(ListView* lv, CompContext ctx);
+static ActionResult listview_on_mouse_left_up(ListView* listView, CompContext ctx);
+static ActionResult listview_on_mouse_dbl_click(ListView* lv, CompContext ctx);
+static ActionResult listview_on_mouse_move(ListView* lv, CompContext ctx);
+static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext ctx);
+static ActionResult listview_on_key_down(ListView* lv, CompContext ctx);
+
+ListView listview_create(LV_Column* column, size_t column_count, size_t sizeItem, CallbackDrawLVItem funcDrawItem) {
     static VTableComponent vtbl = {
         listview_on_mouse_left_down,
         listview_on_mouse_left_up,
@@ -23,11 +30,15 @@ ListView listview_create(LV_Column* column, size_t column_count) {
     lv.columns.idx_sort = -1;
     lv.rows.idx_hover = -1;
     lv.rows.idx_select = -1;
+    lv.rows.size_item = sizeItem;
+    lv.on_draw_item = funcDrawItem;
+
 
     return lv;
 }
 
-ActionResult listview_on_mouse_left_down(ListView* lv, PointF mouse) {
+static ActionResult listview_on_mouse_left_down(ListView* lv, CompContext ctx) {
+    PointF mouse = ctx.mouse;
     // Title Header
     if (pt_in_rectF(&lv->headRect, mouse)) {
         lv->columns.idx_sort = search_column_x_collision(&lv->columns, mouse.x, lv->headRect.left);
@@ -67,7 +78,14 @@ ActionResult listview_on_mouse_left_down(ListView* lv, PointF mouse) {
     return ACT_RESULT_NOTHING;
 }
 
-ActionResult listview_on_mouse_left_up(ListView* listView) {
+void listview_add_col(LV_Column* column, wchar_t* name, float widthRatio, CallbackSort sortFunction) {
+    column->name = name;
+    column->widthPercent = widthRatio;
+    column->FuncComparison = sortFunction;
+}
+
+
+static ActionResult listview_on_mouse_left_up(ListView* listView, CompContext ctx) {
     if (listView->isDraggingScroll) {
         listView->isDraggingScroll = false;
         return ACT_RESULT_TRACK_MOUSE_STOP;
@@ -75,7 +93,8 @@ ActionResult listview_on_mouse_left_up(ListView* listView) {
     return ACT_RESULT_NOTHING;
 }
 
-ActionResult listview_on_mouse_dbl_click(ListView* lv, PointF mouse) {
+static ActionResult listview_on_mouse_dbl_click(ListView* lv, CompContext ctx) {
+    PointF mouse = ctx.mouse;
     if (pt_in_rectF(&lv->itemsArea, mouse)) {
         int current_idx = lv->rows.idx_select;
         select_item(lv, mouse.y);
@@ -90,7 +109,8 @@ ActionResult listview_on_mouse_dbl_click(ListView* lv, PointF mouse) {
     return ACT_RESULT_NOTHING;
 }
 
-ActionResult listview_on_mouse_move(ListView* lv, PointF mouse) {
+static ActionResult listview_on_mouse_move(ListView* lv, CompContext ctx) {
+    PointF mouse = ctx.mouse;
     // Item
     int newIHover = search_item_by_coord(lv, mouse.y);
     if (newIHover != lv->rows.idx_hover)
@@ -126,12 +146,12 @@ ActionResult listview_on_mouse_move(ListView* lv, PointF mouse) {
     return ACT_RESULT_NOTHING;
 }
 
-ActionResult listview_on_mouse_wheel(ListView* lv, PointF mouse, float wheelDelta) {
+static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext ctx) {
     if (!lv || !lv->enableScroll) return ACT_RESULT_NOTHING;
 
-    int linesToScroll = 3;
-    int scrollSensitivity = linesToScroll * ROW_HEIGHT;
-    int pixelScrollAmount = wheelDelta * scrollSensitivity;
+    int linesToScroll = 1;
+    int scrollSensitivity = linesToScroll * 0.8f * ROW_HEIGHT;
+    int pixelScrollAmount = ctx.wheel * scrollSensitivity;
 
     int newScrollPos = lv->scrollPos - pixelScrollAmount;
 
@@ -145,8 +165,9 @@ ActionResult listview_on_mouse_wheel(ListView* lv, PointF mouse, float wheelDelt
     return ACT_RESULT_NOTHING;
 }
 
-ActionResult listview_on_key_down(ListView* lv, uint64_t keycode) {
+static ActionResult listview_on_key_down(ListView* lv, CompContext ctx) {
     wchar_t key = 0;
+    uint64_t keycode = ctx.key;
     if (keycode >= 'A' && keycode <= 'Z')
     {
         wchar_t key = (wchar_t)keycode;

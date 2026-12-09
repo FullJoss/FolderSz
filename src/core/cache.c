@@ -8,6 +8,8 @@
 #include "cache.h"
 #include "cache/priv.h"
 #include "dialog.h"
+#include <wchar.h>
+
 
 static wchar_t g_PathBuffer[32768];
 

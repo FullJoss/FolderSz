@@ -13,6 +13,7 @@ typedef struct ListView ListView;
 typedef struct IndexRange IndexRange;
 typedef Vec(void*) Vec_Ptr;
 typedef Vec(LV_Row_Base) Vec_LV_Row;
+typedef void (*CallbackDrawLVItem) (Renderer* r, LV_Columns* cols, void* row, RectF* bounds);
 
 #define ROW_HEIGHT              26.0f
 #define ROW_GAP                  2.0f
@@ -78,7 +79,7 @@ struct ListView {
     float maxThumbY;
 
     void (*on_dbl_click_item) (void* self, int i); 
-    void (*on_draw_item) (Renderer* r, LV_Columns* cols, void* row, RectF* bounds);
+    CallbackDrawLVItem on_draw_item;
 };
 
 struct IndexRange {

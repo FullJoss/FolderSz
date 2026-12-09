@@ -8,5 +8,6 @@
 #pragma once
 
 #include "cache/defs.h"
+#include "Windows.h"
 
 ULONGLONG SearchFolderSize(const wchar_t *dossierPath, FILETIME lastModif);

@@ -12,6 +12,7 @@
 #include "dialog.h"
 #include "backend.h"
 #include "tick.h"
+#include "window.h"
 
 wchar_t *current_path = NULL;
 
@@ -57,10 +58,9 @@ wchar_t *LoadFolderDialog()
 
 
 
-void AsyncScanFolders(void* arg) {
-    ScanArg* param = (ScanArg*)arg;
-    FileVec* lf = param->lf;
-    wchar_t* path = param->path;
+void feature_async_scan(ScanArg* arg) {
+    FileVec* lf = arg->lf;
+    wchar_t* path = arg->path;
 
     wchar_t completePath[MAX_PATH];
     for (size_t i = 0; i < lf->count; i++) {
@@ -69,7 +69,7 @@ void AsyncScanFolders(void* arg) {
             PathCombineW(completePath, path, element->name);
             element->size = SearchFolderSize(completePath, element->lastUpdate);
             RemoveFlagsElement(element, ElementDirWithoutSize);
-            InvalidateRect(param->hwnd, NULL, FALSE);
+            window_invalidate(arg->window);
         }
     }
 

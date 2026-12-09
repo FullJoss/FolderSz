@@ -10,28 +10,29 @@
 #include "event.h"
 #include "dialog.h"
 #include "choice_explorer.h"
-#include "threadManager.h"
 #include "components/listview/event.h"
+#include "window.h"
 
 static wchar_t m_current_path[MAX_PATH] = { 0 };
 BOOL g_TriCroissant = FALSE;
-ThrdWorker g_worker;
 
-static void LaunchThreadScanner(HWND hwnd, FileVec* lf, wchar_t* path);
+static void LaunchThreadScanner(Window* window, FileVec* lf, wchar_t* path);
 
-void OpenDialogFolder(HWND hwnd, ListView* lv)
+void event_open_dialog(Button* sender, WindowContext* context)
 {
+    ListView* lv = context->ui.data[0];
     wchar_t* chaine = LoadFolderDialog();
     if (chaine == NULL) return;
 
-    StartScanFolder(hwnd, chaine, lv);
+    StartScanFolder(context->window, chaine, lv);
 }
 
-void LaunchChoiceExplorer(HWND hwnd, ListView* lv) {
-    if (CreateChoiceExplorer(hwnd, m_current_path, MAX_PATH))
-        StartScanFolder(hwnd, m_current_path, lv);
+void event_sync_explorer(Button* sender, WindowContext* context) {
+    ListView* lv = context->ui.data[0];
+    if (CreateChoiceExplorer(context->window->handle, m_current_path, MAX_PATH))
+        StartScanFolder(context->window, m_current_path, lv);
     else
-        MessageBox_View(L"No Windows Explorer windows are open.");
+        messageBox_view(L"No Windows Explorer windows are open.");
 }
 
 static inline int CompareByDirectory(ElementFile* A, ElementFile* B) {
@@ -72,24 +73,24 @@ int CompareBySize(const void* a, const void* b, BOOL isAscending)
 }
 
 
-void StartScanFolder(HWND hwnd, wchar_t* path, ListView* lv) {
-    if (g_worker.isBusy) {
-        MessageBox_View(L"Please, wait for the last operation to complete");
+void StartScanFolder(Window* window, wchar_t* path, ListView* lv) {
+    if (window->worker->state == WORKER_BUSY) {
+        messageBox_view(L"Please, wait for the last operation to complete");
         return;
     }
 
-    SetWindowTextW(hwnd, path);
+    window_set_title(window, path);
     FileVec* lf = ScanFilePath(path);
     listview_update(lv, lf->data, lf->count);
 
-    LaunchThreadScanner(hwnd, lf, path);
+    LaunchThreadScanner(window, lf, path);
 }
 
-static void LaunchThreadScanner(HWND hwnd, FileVec* lf, wchar_t* path) {
+static void LaunchThreadScanner(Window* window, FileVec* lf, wchar_t* path) {
     static ScanArg scanData = { 0 };
-    scanData.hwnd = hwnd;
+    scanData.window = window;
     scanData.lf = lf;
     scanData.path = path;
 
-    WakeWorker(&g_worker, THRD_TASK_SCAN, &scanData);
+    worker_wake_up(window->worker, feature_async_scan, &scanData);
 }

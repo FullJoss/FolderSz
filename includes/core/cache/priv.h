@@ -8,6 +8,7 @@
 #pragma once
 
 #include "cache/defs.h"
+#include <memory.h>
 
 extern unsigned g_CacheBuckets[MAX_CACHE_ENTRIES];
 extern CacheVec g_CacheEntriesVec;

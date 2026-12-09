@@ -33,12 +33,11 @@
 
 HWND mainHwnd = NULL;
 
-typedef struct GUI GUI;
-struct GUI {
-    ListView lv;
+typedef struct AppGUI {
+    ListView listview;
     Button btn_load_folder;
     Button btn_sync_path;
-};
+} AppGUI;
 
 int main()
 {
@@ -46,48 +45,40 @@ int main()
 
     InitTheme();
 
-
     Window* window = win_create(L"FolderSz", WIN_WIDTH, WIN_HEIGHT);
     mainHwnd = (HWND)(window->handle);
     Renderer* rd2d1 = renderer_create(mainHwnd);
     window->renderer = rd2d1;
 
+    AppGUI ui = { 0 };
+    window_add(window, &ui.listview);
+    window_add(window, &ui.btn_sync_path);
+    window_add(window, &ui.btn_load_folder);
+
     /* ------------------------------------------------------------ */
     LV_Column lv_column[2] = { 0 };
-    ListView lv = listview_create(&lv_column, 2);
+    ui.listview = listview_create(&lv_column, 2, sizeof(ElementFile), lv_draw_row_file);
 
-    lv_column[0].name = L"Name";
-    lv_column[0].widthPercent = 0.7f;
-    lv_column[0].FuncComparison = CompareByName;
+    listview_add_col(&lv_column[0], L"Name", 0.7f, CompareByName);
+    listview_add_col(&lv_column[1], L"Size", 0.3f, CompareBySize);
 
-    lv_column[1].name = L"Size";
-    lv_column[1].widthPercent = 0.3f;
-    lv_column[1].FuncComparison = CompareBySize;
-
-    lv.on_dbl_click_item = OnDoubleClickRow;
-    lv.rows.size_item = sizeof(ElementFile);
-    lv.on_draw_item = lv_draw_row_file;
-    g_rects[RECT_LAYOUT_LIST_VIEW] = &lv.b.bounds;
-
-    win_push_comp(window, &lv);
+    ui.listview.on_dbl_click_item = OnDoubleClickRow;
+    g_rects[RECT_LAYOUT_LIST_VIEW] = &ui.listview.b.bounds;
 
     /* ------------------------------------------------------------ */
-    Button btn_open_folder = btn_create(L"Open foler", OpenDialogFolder);
-    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &btn_open_folder.b.bounds;
-    win_push_comp(window, &btn_open_folder);
+    ui.btn_load_folder = btn_create(L"Open foler", event_open_dialog);
+    g_rects[RECT_LAYOUT_BUTTON_OPEN_FOLDER] = &ui.btn_load_folder.b.bounds;
 
     /* ------------------------------------------------------------ */
-    Button btn_sync_expl = btn_create(L"Resynchronize with Explorer", LaunchChoiceExplorer);
-    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &btn_sync_expl.b.bounds;
-    win_push_comp(window, &btn_sync_expl);
+    ui.btn_sync_path = btn_create(L"Resynchronize with Explorer", event_sync_explorer);
+    g_rects[RECT_LAYOUT_BUTTON_SYNC_EXPLR] = &ui.btn_sync_path.b.bounds;
 
     /* ------------------------------------------------------------ */
 
     InitLayout(WIN_WIDTH, WIN_HEIGHT);
-    listview_update_sub_rect(&lv);
+    listview_update_sub_rect(&ui.listview);
 
-
-    LaunchChoiceExplorer(mainHwnd, &lv);
+    event_sync_explorer(&ui.btn_sync_path, &window->ctx);
 
 
     int code = win_run(window);

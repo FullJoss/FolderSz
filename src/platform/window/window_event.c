@@ -2,33 +2,13 @@
 #include "window/event.h"
 #include "cache/defs.h"
 #include "cache/io.h"
-#include "threadManager.h"
+#include "worker.h"
 
 static void dispatchActionResult(Window* window, ActionResult action);
 
 void win_on_create(Window* window) {
-    unsigned nbCache = cache_io_load();
-
-    /*Component* comp = window->ctx.ui.data[2];
-    if (comp->type == COMP_TYPE_PROGRESS_BAR)
-    {
-        ProgressBar* pPrBrCache = (ProgressBar*)comp;
-
-        float percentFillCache = (float)nbCache / MAX_CACHE_ENTRIES;
-
-        unsigned blocSizeFirst = sizeof(int) * MAX_BITMASK_ENTRIES;
-        unsigned blocSizeSecond = sizeof(int);
-        unsigned blocSizeThirst = sizeof(CacheEntry) * nbCache;
-        unsigned totalCacheSize = blocSizeFirst + blocSizeSecond + blocSizeThirst;
-
-        pPrBrCache->value = percentFillCache;
-
-        wchar_t buffer[32];
-        StrFormatByteSizeW(totalCacheSize, buffer, _countof(buffer));
-        swprintf_s(pPrBrCache->text, 32, L"Cache size %s", buffer);
-    }*/
-
-    CreateWorker(&window->worker);
+    cache_io_load();
+    window->worker = worker_create();
 }
 void win_on_set_dpi(Window* window, int dpiX, int dpiY) {
 
@@ -44,7 +24,11 @@ void win_on_mouse_move(Window* window, PointF mouse) {
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        actionList |= comp_mouse_move(comp, mouse);
+        CompContext ctx = {
+            .win_ctx = &window->ctx,
+            .mouse = mouse
+        };
+        actionList |= comp_mouse_move(comp, ctx);
     }
 
     dispatchActionResult(window, actionList);
@@ -55,7 +39,11 @@ void win_on_mouse_wheel(Window* window, float deltaWheel) {
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            actionList |= comp_mouse_wheel(comp, deltaWheel);
+            CompContext ctx = {
+                .win_ctx = &window->ctx,
+                .wheel = deltaWheel
+            };
+            actionList |= comp_mouse_wheel(comp, ctx);
         }
     }
 
@@ -67,7 +55,11 @@ void win_on_dbl_clk_left(Window* window, PointF mouse) {
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            actionList |= comp_dbl_click(comp, mouse);
+            CompContext ctx = {
+                .win_ctx = &window->ctx,
+                .mouse = mouse
+            };
+            actionList |= comp_dbl_click(comp, ctx);
         }
     }
 
@@ -79,7 +71,11 @@ void win_on_key_down(Window* window, uint64_t keycode) {
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            actionList |= comp_key_down(comp, keycode);
+            CompContext ctx = {
+                .win_ctx = &window->ctx,
+                .key = keycode
+            };
+            actionList |= comp_key_down(comp, ctx);
         }
     }
 
@@ -91,7 +87,11 @@ void win_on_mouse_down_left(Window* window, PointF mouse) {
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (pt_in_rectF(&comp->bounds, mouse)) {
-            actionList |= comp_mouse_down_left(comp, mouse);
+            CompContext ctx = {
+            .win_ctx = &window->ctx,
+            .mouse = mouse
+            };
+            actionList |= comp_mouse_down_left(comp, ctx);
         }
     }
 
@@ -102,7 +102,11 @@ void win_on_mouse_up_left(Window* window, PointF mouse) {
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        actionList |= comp_mouse_up_left(comp, mouse);
+        CompContext ctx = {
+            .win_ctx = &window->ctx,
+            .mouse = mouse
+        };
+        actionList |= comp_mouse_up_left(comp, ctx);
     }
 
     dispatchActionResult(window, actionList);

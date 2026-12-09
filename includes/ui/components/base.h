@@ -10,8 +10,10 @@ typedef enum ActionResult ActionResult;
 typedef enum StateComponent StateComponent;
 typedef enum ComponentType ComponentType;
 typedef struct EventCallbackParam EventCallbackParam;
-typedef Vec(Component*) Vec_CompPtr;
 typedef struct Renderer Renderer;
+typedef struct CompContext CompContext;
+typedef struct WindowContext WindowContext;
+typedef Vec(Component*) Vec_CompPtr;
 
 enum ActionResult {
     ACT_RESULT_NOTHING = 0,
@@ -40,18 +42,22 @@ struct Component {
     RectF bounds;
 };
 
-struct EventCallbackParam {
-    Vec_CompPtr* vec_ui;
-    void* user_data;
+struct CompContext {
+    WindowContext* win_ctx;
+    union {
+        PointF mouse;
+        uint64_t key;
+        float wheel;
+    };
 };
 
 struct VTableComponent {
-    ActionResult(*on_click_down)(Component* self);
-    ActionResult(*on_click_up)(Component* self);
-    ActionResult(*on_dbl_click)(Component* self, PointF mouse);
-    ActionResult(*on_mouse_move)(Component* self, PointF mouse);
-    ActionResult(*on_mouse_wheel)(Component* self, float wheel);
-    ActionResult(*on_key_down)(Component* self, uint64_t key);
+    ActionResult(*on_click_down)(Component* self, CompContext ctx);
+    ActionResult(*on_click_up)(Component* self, CompContext ctx);
+    ActionResult(*on_dbl_click)(Component* self, CompContext ctx);
+    ActionResult(*on_mouse_move)(Component* self, CompContext ctx);
+    ActionResult(*on_mouse_wheel)(Component* self, CompContext ctx);
+    ActionResult(*on_key_down)(Component* self, CompContext ctx);
     void(*on_paint)(Component* self, Renderer* renderer);
 };
 
@@ -63,10 +69,10 @@ struct VTableComponent {
 #define KEYCODE_RETURN    VK_RETURN
 #endif
 
-ActionResult comp_mouse_move(Component* comp, PointF mouse);
-ActionResult comp_mouse_down_left(Component* comp, PointF mouse);
-ActionResult comp_mouse_up_left(Component* comp, PointF mouse);
-ActionResult comp_key_down(Component* comp, uint64_t key);
-ActionResult comp_dbl_click(Component* comp, PointF mouse);
-ActionResult comp_mouse_wheel(Component* comp, float wheel);
+ActionResult comp_mouse_move(Component* comp, CompContext ctx);
+ActionResult comp_mouse_down_left(Component* comp, CompContext ctx);
+ActionResult comp_mouse_up_left(Component* comp, CompContext ctx);
+ActionResult comp_key_down(Component* comp, CompContext ctx);
+ActionResult comp_dbl_click(Component* comp, CompContext ctx);
+ActionResult comp_mouse_wheel(Component* comp, CompContext ctx);
 void comp_paint(Component* comp, Renderer* renderer);

@@ -7,6 +7,8 @@
 
 
 #pragma once
+#include <wchar.h>
+#include <stdbool.h>
 
 #ifdef _DEBUG
 #define DEBUG_PRINT(format, ...) \
@@ -19,6 +21,6 @@
 #define DEBUG_PRINT(format, ...) ((void)0)
 #endif
 
-void MessageBox_Error(const wchar_t* text, const wchar_t* caption);
-void MessageBox_View(const wchar_t *text);
-BOOL MessageBox_Confirm(const wchar_t* text, BOOL preferYes);
+void messageBox_error(const wchar_t* text, const wchar_t* caption);
+void messageBox_view(const wchar_t *text);
+bool messageBox_confirm(const wchar_t* text, bool preferYes);

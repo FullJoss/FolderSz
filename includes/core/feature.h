@@ -10,11 +10,12 @@
 #include "type.h"
 #include "vector.h"
 #include "components/listview/defs.h"
+#include "window/defs.h"
 
 #define MAX_LISTVIEW_ELEMENT 5
 
 typedef struct {
-    HWND hwnd;
+    Window* window;
     wchar_t* path;
     FileVec* lf;
 } ScanArg;
@@ -23,7 +24,7 @@ extern wchar_t *current_path;
 
 wchar_t *LoadFolderDialog();
 
-void AsyncScanFolders(void* arg);
+void feature_async_scan(ScanArg* arg);
 
 FileVec* ScanFilePath(const wchar_t *dossierPath);
 

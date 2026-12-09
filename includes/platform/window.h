@@ -10,6 +10,6 @@ void window_invalidate(Window* window);
 void window_beep(Window* window);
 void window_track_mouse_start(Window* window);
 void window_track_mouse_stop(Window* window);
+void window_set_title(Window* window, wchar_t* title);
 
-void win_reserve_comp(Window* win, size_t nElement);
-void win_push_comp(Window* win, Component* comp);
+size_t window_add(Window* window, Component* comp);

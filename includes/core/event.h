@@ -11,12 +11,11 @@
 #include "wnd.h"
 #include "type.h"
 #include "components/listview/defs.h"
+#include "components/button.h"
 
-extern ThrdWorker g_worker;
-
-void LaunchChoiceExplorer(HWND, ListView* lv);
-void OpenDialogFolder(HWND, ListView* lv);
-void StartScanFolder(HWND hwnd, wchar_t* path, ListView* lfv);
+void event_sync_explorer(Button* sender, WindowContext* context);
+void event_open_dialog(Button* sender, WindowContext* context);
+void StartScanFolder(Window* window, wchar_t* path, ListView* lfv);
 
 int CompareByName(const void* a, const void* b, BOOL isAscending);
 int CompareBySize(const void* a, const void* b, BOOL isAscending);

@@ -67,6 +67,9 @@
     <Filter Include="Source Files\ui\components\listview\row">
       <UniqueIdentifier>{1572a06b-63a4-4089-8bed-8efa2dbcc713}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\platform\win32">
+      <UniqueIdentifier>{07fec6cc-b06d-4de5-88a9-22ace465bbbf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c">
@@ -96,9 +99,6 @@
     <ClCompile Include="src\platform\choice_explorer.c">
       <Filter>Source Files\platform</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\dialog.c">
-      <Filter>Source Files\platform</Filter>
-    </ClCompile>
     <ClCompile Include="src\platform\dpi.c">
       <Filter>Source Files\platform</Filter>
     </ClCompile>
@@ -113,9 +113,6 @@
     </ClCompile>
     <ClCompile Include="src\ui\progressBar.c">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\threadManager.c">
-      <Filter>Source Files\core</Filter>
     </ClCompile>
     <ClCompile Include="src\core\vector.c">
       <Filter>Source Files\core</Filter>
@@ -165,6 +162,12 @@
     <ClCompile Include="src\ui\components\listview\row\listview_row_file.c">
       <Filter>Source Files\ui\components\listview\row</Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\win32\worker.c">
+      <Filter>Source Files\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\dialog_win32.c">
+      <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -211,9 +214,6 @@
     </ClInclude>
     <ClInclude Include="includes\ui\progressBar.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="includes\core\threadManager.h">
-      <Filter>Header Files\core</Filter>
     </ClInclude>
     <ClInclude Include="includes\core\vector.h">
       <Filter>Header Files\core</Filter>
@@ -268,6 +268,9 @@
     </ClInclude>
     <ClInclude Include="includes\ui\renderer\win32\font.h">
       <Filter>Header Files\ui\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\platform\worker.h">
+      <Filter>Header Files\platform</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

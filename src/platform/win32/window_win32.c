@@ -62,6 +62,7 @@ Window* win_create(const wchar_t* title, unsigned width, unsigned height)
     pWin->height = height;
     pWin->handle = temp;
     pWin->dpi_coef = 96.0f / dpiTemp;
+    pWin->ctx.window = pWin;
 
     return pWin;
 }
@@ -135,6 +136,7 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     case WM_SETTINGCHANGE: win_on_set_setting(window);
         break;
     case WM_MOUSELEAVE: 
+        if (!window) break;
         window->mouse_track = false;
         win_on_mouse_leave(window);
         break;
@@ -205,6 +207,10 @@ void window_track_mouse_stop(Window* window) {
     if (GetCapture() == window->handle) {
         ReleaseCapture();
     }
+}
+
+void window_set_title(Window* window, wchar_t* title) {
+    SetWindowTextW(window->handle, title);
 }
 
 #endif

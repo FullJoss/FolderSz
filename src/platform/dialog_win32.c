@@ -9,7 +9,7 @@
 #include "pch.h"
 #include "dialog.h"
 
-void MessageBox_Error(const wchar_t* text, const wchar_t* caption) {
+void messageBox_error(const wchar_t* text, const wchar_t* caption) {
     MessageBoxW(
         mainHwnd,
         text,
@@ -18,12 +18,12 @@ void MessageBox_Error(const wchar_t* text, const wchar_t* caption) {
     );
 }
 
-void MessageBox_View(const wchar_t *text)
+void messageBox_view(const wchar_t* text)
 {
     MessageBoxW(mainHwnd, text, L"Attention !", MB_OK | MB_ICONINFORMATION);
 }
 
-BOOL MessageBox_Confirm(const wchar_t* text, BOOL preferYes)
+bool messageBox_confirm(const wchar_t* text, bool preferYes)
 {
     UINT type = MB_YESNO | MB_ICONQUESTION;
 

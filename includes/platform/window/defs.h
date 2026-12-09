@@ -1,25 +1,27 @@
 #pragma once
 #include "components/base.h"
 #include "renderer.h"
-#include "threadManager.h"
-#include "vector.h"
+#include "worker.h"
 
 typedef struct WindowContext WindowContext;
+typedef struct Window Window;
 
 struct WindowContext {
+	Window* window;
 	Vec_CompPtr ui;
-	void* data;
+	void* user_data;
 };
 
-typedef struct Window {
+struct Window {
 	void* handle;
 	Renderer* renderer;
+	Worker* worker;
+
 	unsigned width;
 	unsigned height;
 	float dpi_coef;
 
 	bool mouse_track;
 
-	ThrdWorker worker;
 	WindowContext ctx;
-} Window;
+};

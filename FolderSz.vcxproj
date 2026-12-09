@@ -151,16 +151,16 @@
     <ClCompile Include="src\core\event.c" />
     <ClCompile Include="src\core\feature.c" />
     <ClCompile Include="src\core\navigation.c" />
-    <ClCompile Include="src\core\threadManager.c" />
     <ClCompile Include="src\core\tick.c" />
     <ClCompile Include="src\core\vector.c" />
     <ClCompile Include="src\main.c" />
     <ClCompile Include="src\pch.c" />
     <ClCompile Include="src\platform\backend.c" />
     <ClCompile Include="src\platform\choice_explorer.c" />
-    <ClCompile Include="src\platform\dialog.c" />
+    <ClCompile Include="src\platform\dialog_win32.c" />
     <ClCompile Include="src\platform\dpi.c" />
     <ClCompile Include="src\platform\win32\window_win32.c" />
+    <ClCompile Include="src\platform\win32\worker.c" />
     <ClCompile Include="src\platform\window\window.c" />
     <ClCompile Include="src\platform\window\window_event.c" />
     <ClCompile Include="src\platform\wnd.c" />
@@ -183,7 +183,6 @@
     <ClInclude Include="includes\core\event.h" />
     <ClInclude Include="includes\core\feature.h" />
     <ClInclude Include="includes\core\navigation.h" />
-    <ClInclude Include="includes\core\threadManager.h" />
     <ClInclude Include="includes\core\tick.h" />
     <ClInclude Include="includes\core\vector.h" />
     <ClInclude Include="includes\pch.h" />
@@ -195,6 +194,7 @@
     <ClInclude Include="includes\platform\window\defs.h" />
     <ClInclude Include="includes\platform\window\event.h" />
     <ClInclude Include="includes\platform\wnd.h" />
+    <ClInclude Include="includes\platform\worker.h" />
     <ClInclude Include="includes\type.h" />
     <ClInclude Include="includes\ui\components\base.h" />
     <ClInclude Include="includes\ui\components\button.h" />

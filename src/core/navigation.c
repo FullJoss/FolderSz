@@ -68,7 +68,7 @@ static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffe
     if (elem->flags & ElementDirectory) {
 
         if (elem->flags & ElementSystem) {
-            BOOL user_has_accepted = MessageBox_Confirm(L"This is a system folder, do you want to continue?", FALSE);
+            BOOL user_has_accepted = messageBox_confirm(L"This is a system folder, do you want to continue?", FALSE);
             if (!user_has_accepted)
                 return;
         }
@@ -80,7 +80,7 @@ static inline void ExploreOrExecute(HWND hwnd, ElementFile* elem, wchar_t* buffe
         BOOL result = ShellExecuteExW(&sei);
 
         if (!result) {
-            MessageBox_Error(L"Error to open this file", L"Execution error");
+            messageBox_error(L"Error to open this file", L"Execution error");
         }
     }
 }

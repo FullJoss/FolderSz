@@ -2,8 +2,8 @@
 #include "window/defs.h"
 #include "renderer.h"
 
-ActionResult btn_click_left(Button* button, WindowContext* comps);
-ActionResult btn_key_down(Button* button, uint64_t keycode);
+ActionResult btn_click_left(Button* button, CompContext ctx);
+ActionResult btn_key_down(Button* button, CompContext ctx);
 ColorIndex getColorBackground(StateComponent state);
 ColorIndex getColorBorder(StateComponent state);
 void btn_draw(Button* button, Renderer* renderer);
@@ -29,11 +29,11 @@ Button btn_create(const wchar_t* name, ButtonEvent event) {
 	return btn;
 }
 
-ActionResult btn_click_left(Button* button, WindowContext* ctx) {
-	button->on_click(button, ctx);
+ActionResult btn_click_left(Button* button, CompContext ctx) {
+	button->on_click(button, ctx.win_ctx);
 }
 
-ActionResult btn_key_down(Button* button, uint64_t keycode) {
+ActionResult btn_key_down(Button* button, CompContext ctx) {
 
 }
 
