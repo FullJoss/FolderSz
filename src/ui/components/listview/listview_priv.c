@@ -108,24 +108,27 @@ void copyRawToVec(void* raw, size_t n, Vec_Ptr* vec, size_t sizeElement) {
 }
 
 
-void select_row_by_key(ListView* lv, uint64_t keycode) {
+void select_row_by_key(ListView* lv, uint64_t keycode, WindowContext* winCtx) {
     switch (keycode) {
-    case KEYCODE_RETURN: {
-        lv->on_dbl_click_item(lv, lv->rows.idx_select);
-        break;
-    }
-    case KEYCODE_BACK: {
-        lv->on_dbl_click_item(lv, -1);
-        break;
-    }
-    case KEYCODE_UP: {
+    case KEYCODE_UP:
         selectByDir(lv, -1);
         break;
-    }
-    case KEYCODE_DOWN: {
+    case KEYCODE_DOWN:
         selectByDir(lv, 1);
         break;
     }
+
+    if (lv->on_dbl_click_item) {
+        switch (keycode) {
+        case KEYCODE_RETURN:
+            lv->on_dbl_click_item(lv, winCtx);
+            break;
+        case KEYCODE_BACK: {
+            lv->rows.idx_select = -1;
+            lv->on_dbl_click_item(lv, winCtx);
+            break;
+        }
+        }
     }
 }
 

@@ -57,12 +57,12 @@ int main()
 
     /* ------------------------------------------------------------ */
     LV_Column lv_column[2] = { 0 };
-    ui.listview = listview_create(&lv_column, 2, sizeof(ElementFile), lv_draw_row_file);
+    ui.listview = listview_create(&lv_column, 2, sizeof(ElementFile), lv_row_file_draw);
 
     listview_add_col(&lv_column[0], L"Name", 0.7f, CompareByName);
     listview_add_col(&lv_column[1], L"Size", 0.3f, CompareBySize);
 
-    ui.listview.on_dbl_click_item = OnDoubleClickRow;
+    ui.listview.on_dbl_click_item = lv_row_file_dbl_click;
     g_rects[RECT_LAYOUT_LIST_VIEW] = &ui.listview.b.bounds;
 
     /* ------------------------------------------------------------ */
@@ -81,7 +81,7 @@ int main()
     event_sync_explorer(&ui.btn_sync_path, &window->ctx);
 
 
-    int code = win_run(window);
+    int code = window_run(window);
 
     FreeTheme();
 

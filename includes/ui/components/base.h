@@ -52,12 +52,12 @@ struct CompContext {
 };
 
 struct VTableComponent {
-    ActionResult(*on_click_down)(Component* self, CompContext ctx);
-    ActionResult(*on_click_up)(Component* self, CompContext ctx);
-    ActionResult(*on_dbl_click)(Component* self, CompContext ctx);
-    ActionResult(*on_mouse_move)(Component* self, CompContext ctx);
-    ActionResult(*on_mouse_wheel)(Component* self, CompContext ctx);
-    ActionResult(*on_key_down)(Component* self, CompContext ctx);
+    ActionResult(*on_click_down)(Component* self, CompContext* ctx);
+    ActionResult(*on_click_up)(Component* self, CompContext* ctx);
+    ActionResult(*on_dbl_click)(Component* self, CompContext* ctx);
+    ActionResult(*on_mouse_move)(Component* self, CompContext* ctx);
+    ActionResult(*on_mouse_wheel)(Component* self, CompContext* ctx);
+    ActionResult(*on_key_down)(Component* self, CompContext* ctx);
     void(*on_paint)(Component* self, Renderer* renderer);
 };
 
@@ -69,10 +69,10 @@ struct VTableComponent {
 #define KEYCODE_RETURN    VK_RETURN
 #endif
 
-ActionResult comp_mouse_move(Component* comp, CompContext ctx);
-ActionResult comp_mouse_down_left(Component* comp, CompContext ctx);
-ActionResult comp_mouse_up_left(Component* comp, CompContext ctx);
-ActionResult comp_key_down(Component* comp, CompContext ctx);
-ActionResult comp_dbl_click(Component* comp, CompContext ctx);
-ActionResult comp_mouse_wheel(Component* comp, CompContext ctx);
+ActionResult comp_mouse_move(Component* comp, CompContext* ctx);
+ActionResult comp_mouse_down_left(Component* comp, CompContext* ctx);
+ActionResult comp_mouse_up_left(Component* comp, CompContext* ctx);
+ActionResult comp_key_down(Component* comp, CompContext* ctx);
+ActionResult comp_dbl_click(Component* comp, CompContext* ctx);
+ActionResult comp_mouse_wheel(Component* comp, CompContext* ctx);
 void comp_paint(Component* comp, Renderer* renderer);

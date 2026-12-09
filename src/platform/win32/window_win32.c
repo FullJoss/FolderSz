@@ -4,14 +4,14 @@
 #include "theme.h"
 #include <windows.h>
 #include <stdint.h>
+#include <PathCch.h>
+
+#include <shellapi.h>
 
 static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-Window* win_create(const wchar_t* title, unsigned width, unsigned height)
+void window_initialize(Window* pWin)
 {
-    Window* pWin = calloc(1, sizeof(Window));
-    if (!pWin) return NULL;
-
     HINSTANCE hinstance = GetModuleHandle(NULL);
 
     WNDCLASSW wc = { 0 };
@@ -30,8 +30,8 @@ Window* win_create(const wchar_t* title, unsigned width, unsigned height)
     DWORD styleFixe = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
 
     UINT dpiTemp = GetDpiForSystem();
-    width = ((width * dpiTemp) + 48) / 96;
-    height = ((height * dpiTemp) + 48) / 96;
+    LONG width = ((pWin->width * dpiTemp) + 48) / 96;
+    LONG height = ((pWin->height * dpiTemp) + 48) / 96;
 
     RECT rc = { 0, 0, width, height };
     DWORD dwExStyle = 0;
@@ -44,7 +44,7 @@ Window* win_create(const wchar_t* title, unsigned width, unsigned height)
     HWND temp = CreateWindowExW(
         dwExStyle,
         L"WINDOW_SIMPLE",
-        title,
+        pWin->title,
         styleFixe,
         INITIAL_WINDOW_POS.x, INITIAL_WINDOW_POS.y,
         g_Width, g_Height,
@@ -58,16 +58,11 @@ Window* win_create(const wchar_t* title, unsigned width, unsigned height)
 
     SetTitleWindowTheme(temp);
 
-    pWin->width = width;
-    pWin->height = height;
     pWin->handle = temp;
     pWin->dpi_coef = 96.0f / dpiTemp;
-    pWin->ctx.window = pWin;
-
-    return pWin;
 }
 
-int win_run(Window* window) {
+int window_run(Window* window) {
     HWND hwnd = window->handle;
     if (hwnd == NULL)
     {
@@ -211,6 +206,21 @@ void window_track_mouse_stop(Window* window) {
 
 void window_set_title(Window* window, wchar_t* title) {
     SetWindowTextW(window->handle, title);
+    window->title = title;
+}
+
+bool window_execute_file(Window* window, wchar_t* filepath) {
+    SHELLEXECUTEINFOW sei = { 0 };
+    sei.cbSize = sizeof(SHELLEXECUTEINFOW);
+    sei.fMask = SEE_MASK_FLAG_NO_UI;
+    sei.hwnd = window->handle;
+    sei.lpVerb = L"open";
+    sei.lpFile = filepath;
+    sei.lpParameters = NULL;
+    sei.lpDirectory = NULL;
+    sei.nShow = SW_SHOWNORMAL;
+
+    return ShellExecuteExW(&sei);
 }
 
 #endif

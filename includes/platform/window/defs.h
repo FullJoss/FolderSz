@@ -8,14 +8,15 @@ typedef struct Window Window;
 
 struct WindowContext {
 	Window* window;
-	Vec_CompPtr ui;
 	void* user_data;
+	Vec_CompPtr ui;
 };
 
 struct Window {
 	void* handle;
 	Renderer* renderer;
 	Worker* worker;
+	wchar_t* title;
 
 	unsigned width;
 	unsigned height;

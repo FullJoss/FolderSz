@@ -21,29 +21,29 @@ void win_on_mouse_leave(Window* window) {
 }
 void win_on_mouse_move(Window* window, PointF mouse) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+            .win_ctx = &window->ctx,
+            .mouse = mouse
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        CompContext ctx = {
-            .win_ctx = &window->ctx,
-            .mouse = mouse
-        };
-        actionList |= comp_mouse_move(comp, ctx);
+        actionList |= comp_mouse_move(comp, &ctx);
     }
 
     dispatchActionResult(window, actionList);
 }
 void win_on_mouse_wheel(Window* window, float deltaWheel) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+        .win_ctx = &window->ctx,
+        .wheel = deltaWheel
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            CompContext ctx = {
-                .win_ctx = &window->ctx,
-                .wheel = deltaWheel
-            };
-            actionList |= comp_mouse_wheel(comp, ctx);
+            actionList |= comp_mouse_wheel(comp, &ctx);
         }
     }
 
@@ -51,15 +51,15 @@ void win_on_mouse_wheel(Window* window, float deltaWheel) {
 }
 void win_on_dbl_clk_left(Window* window, PointF mouse) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+        .win_ctx = &window->ctx,
+        .mouse = mouse
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            CompContext ctx = {
-                .win_ctx = &window->ctx,
-                .mouse = mouse
-            };
-            actionList |= comp_dbl_click(comp, ctx);
+            actionList |= comp_dbl_click(comp, &ctx);
         }
     }
 
@@ -67,15 +67,15 @@ void win_on_dbl_clk_left(Window* window, PointF mouse) {
 }
 void win_on_key_down(Window* window, uint64_t keycode) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+        .win_ctx = &window->ctx,
+        .key = keycode
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (comp->state == COMP_STATE_HOVER) {
-            CompContext ctx = {
-                .win_ctx = &window->ctx,
-                .key = keycode
-            };
-            actionList |= comp_key_down(comp, ctx);
+            actionList |= comp_key_down(comp, &ctx);
         }
     }
 
@@ -83,15 +83,16 @@ void win_on_key_down(Window* window, uint64_t keycode) {
 }
 void win_on_mouse_down_left(Window* window, PointF mouse) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+           .win_ctx = &window->ctx,
+           .mouse = mouse
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
         if (pt_in_rectF(&comp->bounds, mouse)) {
-            CompContext ctx = {
-            .win_ctx = &window->ctx,
-            .mouse = mouse
-            };
-            actionList |= comp_mouse_down_left(comp, ctx);
+           
+            actionList |= comp_mouse_down_left(comp, &ctx);
         }
     }
 
@@ -99,14 +100,15 @@ void win_on_mouse_down_left(Window* window, PointF mouse) {
 }
 void win_on_mouse_up_left(Window* window, PointF mouse) {
     ActionResult actionList = ACT_RESULT_NOTHING;
+    CompContext ctx = {
+           .win_ctx = &window->ctx,
+           .mouse = mouse
+    };
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        CompContext ctx = {
-            .win_ctx = &window->ctx,
-            .mouse = mouse
-        };
-        actionList |= comp_mouse_up_left(comp, ctx);
+       
+        actionList |= comp_mouse_up_left(comp, &ctx);
     }
 
     dispatchActionResult(window, actionList);
