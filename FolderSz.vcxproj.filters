@@ -129,9 +129,6 @@
     <ClCompile Include="src\core\cache\cache_priv.c">
       <Filter>Source Files\core\cache</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\win32\window_win32.c">
-      <Filter>Source Files\platform\window</Filter>
-    </ClCompile>
     <ClCompile Include="src\platform\window\window_event.c">
       <Filter>Source Files\platform\window</Filter>
     </ClCompile>
@@ -162,10 +159,13 @@
     <ClCompile Include="src\ui\components\listview\row\listview_row_file.c">
       <Filter>Source Files\ui\components\listview\row</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\win32\worker.c">
-      <Filter>Source Files\platform</Filter>
-    </ClCompile>
     <ClCompile Include="src\platform\dialog_win32.c">
+      <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\win32\worker_win32.c">
+      <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\win32\window_win32.c">
       <Filter>Source Files\platform\win32</Filter>
     </ClCompile>
   </ItemGroup>

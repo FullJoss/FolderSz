@@ -12,7 +12,7 @@ void listview_draw(ListView* lv, Renderer* r) {
 
     if (rows && nb_row > 0)
     {
-        int totalContentHeight = (int)nb_row * ROW_HEIGHT;
+        int totalContentHeight = (int)nb_row * (ROW_HEIGHT + ROW_GAP);
         float viewHeight = rectF_height(&lv->itemsArea);
 
         RectF rowBounds = { 0 };

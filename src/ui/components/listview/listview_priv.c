@@ -45,9 +45,9 @@ RectF get_thumb(ListView* lv) {
 
 float get_next_scroll(ListView* lv, float ymouse) {
 
-    int maxScrollPos = lv->maxScrollPos;
+    float maxScrollPos = lv->maxScrollPos;
 
-    int maxThumbY = lv->maxThumbY;
+    float maxThumbY = lv->maxThumbY;
 
     float proposedThumbTop = ymouse - lv->dragYOffset - lv->itemsArea.top;
     proposedThumbTop = CLAMP(proposedThumbTop, 0.0f, maxThumbY);

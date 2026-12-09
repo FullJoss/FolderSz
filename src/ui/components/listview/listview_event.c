@@ -150,10 +150,10 @@ static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext ctx) {
     if (!lv || !lv->enableScroll) return ACT_RESULT_NOTHING;
 
     int linesToScroll = 1;
-    int scrollSensitivity = linesToScroll * 0.8f * ROW_HEIGHT;
-    int pixelScrollAmount = ctx.wheel * scrollSensitivity;
+    float scrollSensitivity = linesToScroll * ROW_HEIGHT;
+    float pixelScrollAmount = ctx.wheel * scrollSensitivity;
 
-    int newScrollPos = lv->scrollPos - pixelScrollAmount;
+    float newScrollPos = lv->scrollPos - pixelScrollAmount;
 
     newScrollPos = CLAMP(newScrollPos, 0, lv->maxScrollPos);
 
@@ -231,5 +231,6 @@ void listview_update_sub_rect(ListView* lv) {
     lv->itemsArea.right -= SCROLLBAR_WIDTH;
     
     lv->sbTrack = lv->itemsArea;
+    lv->sbTrack.left = lv->b.bounds.right - SCROLLBAR_WIDTH;
     lv->sbTrack.right = lv->b.bounds.right;
 }

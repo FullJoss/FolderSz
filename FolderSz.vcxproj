@@ -160,7 +160,7 @@
     <ClCompile Include="src\platform\dialog_win32.c" />
     <ClCompile Include="src\platform\dpi.c" />
     <ClCompile Include="src\platform\win32\window_win32.c" />
-    <ClCompile Include="src\platform\win32\worker.c" />
+    <ClCompile Include="src\platform\win32\worker_win32.c" />
     <ClCompile Include="src\platform\window\window.c" />
     <ClCompile Include="src\platform\window\window_event.c" />
     <ClCompile Include="src\platform\wnd.c" />

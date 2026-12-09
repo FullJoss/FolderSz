@@ -9,16 +9,24 @@ struct WorkerInternal {
 };
 
 Worker* worker_create() {
-	Worker* wrk = calloc(1U, sizeof(Worker));
+	Worker* wrk		= calloc(1U, sizeof(Worker));
+	if (!wrk)		goto clean_alloc;
+	wrk->impl		= calloc(1U, sizeof(WorkerInternal));
+	if (!wrk->impl) goto clean_alloc;
+
+
 	wrk->state = WORKER_IDLE;
 	wrk->arg = NULL;
-
-	wrk->impl = calloc(1U, sizeof(WorkerInternal));
 	wrk->impl->hEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
 
 	HANDLE h = (HANDLE)_beginthreadex(NULL, 0, Worker_MainTask, wrk, 0, NULL);
 	if (h) CloseHandle(h); 
 	return wrk;
+
+clean_alloc:
+	if (wrk && wrk->impl) free(wrk->impl);
+	free(wrk);
+	return NULL;
 }
 
 void worker_wake_up(Worker* worker, TaskEvent event, void* arg) {
@@ -36,6 +44,9 @@ static unsigned __stdcall Worker_MainTask(void* arg) {
 		if (wrk->funcTask) wrk->funcTask(wrk->arg);
 		wrk->state = WORKER_IDLE;
 	}
+	
+	free(wrk->impl);
+	free(wrk);
 
 	_endthreadex(0);
 	return 0;

@@ -137,8 +137,8 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
         break;
     case WM_MOUSELEAVE: 
         if (!window) break;
-        window->mouse_track = false;
         win_on_mouse_leave(window);
+        window->mouse_track = false;
         break;
 
     case WM_MOUSEWHEEL:

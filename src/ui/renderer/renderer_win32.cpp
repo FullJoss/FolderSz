@@ -48,6 +48,7 @@ extern "C"
         SHFILEINFOW sfi = { 0 };
 
         D2D1_FACTORY_OPTIONS options = {};
+        D2D1_HWND_RENDER_TARGET_PROPERTIES hwndProps = {};
 
         hr = D2D1CreateFactory(
             D2D1_FACTORY_TYPE_SINGLE_THREADED,
@@ -66,9 +67,15 @@ extern "C"
             rc.bottom - rc.top
         );
 
+        hwndProps = D2D1::HwndRenderTargetProperties(
+            hwnd,
+            size,
+            D2D1_PRESENT_OPTIONS_IMMEDIATELY
+        );
+
         hr = renderer->factory->CreateHwndRenderTarget(
             D2D1::RenderTargetProperties(),
-            D2D1::HwndRenderTargetProperties(hwnd, size),
+            hwndProps,
             &renderer->target
         );
 

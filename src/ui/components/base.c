@@ -6,8 +6,8 @@ ActionResult comp_mouse_move(Component* comp, CompContext ctx) {
     ActionResult result = ACT_RESULT_NOTHING;
 	PointF mouse = ctx.mouse;
 
-    if (pt_in_rectF(&comp->bounds, mouse)) {
-        newstate = COMP_STATE_HOVER;
+    if (pt_in_rectF(&comp->bounds, mouse) || comp->state == COMP_STATE_PRESS) {
+        newstate = comp->state == COMP_STATE_PRESS ? COMP_STATE_PRESS : COMP_STATE_HOVER;
         if (comp->vtbl->on_mouse_move)
             result = comp->vtbl->on_mouse_move(comp, ctx);
     } 

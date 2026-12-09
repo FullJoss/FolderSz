@@ -22,7 +22,7 @@ typedef void (*CallbackDrawLVItem) (Renderer* r, LV_Columns* cols, void* row, Re
 #define ARROW_HEIGHT             6.0f
 #define ARROW_MARGE_RIGHT       10.0f
 #define COL_HEADER_HEIGHT       30.0f
-#define SCROLLBAR_WIDTH         14.0f
+#define SCROLLBAR_WIDTH          9.0f
 #define MIN_THUMB_HEIGHT        20.0f
 
 #define CLAMP(val, vmin, vmax) ( ((val) < (vmin)) ? (vmin) : (((val) > (vmax)) ? (vmax) : (val)) )

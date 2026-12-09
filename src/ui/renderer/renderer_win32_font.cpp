@@ -1,5 +1,6 @@
 #ifdef _WIN32
 #include "ui/renderer/win32/font.h"
+#include <stdint.h>
 
 static IDWriteTextLayout* arr_ptr_layout[NB_CACHE_LAYOUT] = { 0 };
 
@@ -68,20 +69,24 @@ IDWriteTextLayout* get_font_layout(Font* font, wchar_t* text, RectF* rect) {
 }
 
 static inline size_t getIndexCache(Font* font, wchar_t* text) {
-    size_t result = 14695981039346656037ULL;
-    const size_t prime = 1099511628211ULL;
+    uint64_t hash = 14695981039346656037ULL;
+    const uint64_t prime = 1099511628211ULL;
 
-    result ^= (size_t)font;
-    result *= prime;
+    const uint8_t* fontBytes = (const uint8_t*)&font;
+    for (size_t i = 0; i < sizeof(font); ++i) {
+        hash ^= fontBytes[i];
+        hash *= prime;
+    }
 
     if (text) {
-        for (const wchar_t* p = text; *p != L'\0'; ++p) {
-            result ^= (size_t)(*p);
-            result *= prime;
+        const uint8_t* bytes = (const uint8_t*)text;
+        for (size_t i = 0; text[i / 2] != L'\0'; ++i) {
+            hash ^= bytes[i];
+            hash *= prime;
         }
     }
 
-    return result % NB_CACHE_LAYOUT;
+    return hash % NB_CACHE_LAYOUT;
 }
 
 static inline float getFontOffsetY(IDWriteFactory* factory, IDWriteTextFormat* txtFormat) {
