@@ -1,11 +1,17 @@
 #ifdef _WIN32
 #include "ui/renderer/win32/font.h"
+#include "hash/fnv1a.h"
+#include "hash/raw.h"
 #include <stdint.h>
 
-static IDWriteTextLayout* arr_ptr_layout[NB_CACHE_LAYOUT] = { 0 };
+struct HashPLayout {
+    uint64_t hash;
+    IDWriteTextLayout* ptr;
+};
+
+static HashPLayout* m_playout = NULL;
 
 static inline float getFontOffsetY(IDWriteFactory* factory, IDWriteTextFormat* txtFormat);
-static inline size_t getIndexCache(Font* font, wchar_t* text);
 
 bool font_init(Font* font, float size) {
     font->font_size = size;
@@ -39,6 +45,8 @@ bool font_init(Font* font, float size) {
 
     font->offsetY = getFontOffsetY(factory, txtFormat);
 
+    m_playout = (HashPLayout*)hash_alloc(8, sizeof(HashPLayout));
+
     return true;
 }
 
@@ -51,42 +59,43 @@ void font_dispose(Font* font) {
 }
 
 IDWriteTextLayout* get_font_layout(Font* font, wchar_t* text, RectF* rect) {
-    size_t idx = getIndexCache(font, text);
-    
-    if (!arr_ptr_layout[idx])
+    uint64_t hash = fnv1a_str(text);
+    HashPLayout* elem = NULL;
+    if (!hash_is_full(m_playout)) {
+        elem = (HashPLayout*)hash_get(m_playout, hash);
+    }
+    if (elem == NULL)
     {
+        HashPLayout newLayout = { hash, NULL };
+
         font->pDWriteFactory->CreateTextLayout(
             text,
             wcslen(text),
             font->pTextFormat,
             rectF_width(rect),
             rectF_height(rect),
-            &arr_ptr_layout[idx]
+            &newLayout.ptr
         );
-    }
 
-    return arr_ptr_layout[idx];
-}
+        if (hash_count(m_playout) >= 256)
+        {
+            for (size_t i = 0; i < hash_count(m_playout);i++) {
+                if (m_playout[i].ptr)
+                {
+                    m_playout[i].ptr->Release();
+                    m_playout[i].ptr = NULL;
+                }
+            }
 
-static inline size_t getIndexCache(Font* font, wchar_t* text) {
-    uint64_t hash = 14695981039346656037ULL;
-    const uint64_t prime = 1099511628211ULL;
-
-    const uint8_t* fontBytes = (const uint8_t*)&font;
-    for (size_t i = 0; i < sizeof(font); ++i) {
-        hash ^= fontBytes[i];
-        hash *= prime;
-    }
-
-    if (text) {
-        const uint8_t* bytes = (const uint8_t*)text;
-        for (size_t i = 0; text[i / 2] != L'\0'; ++i) {
-            hash ^= bytes[i];
-            hash *= prime;
+            hash_clear(m_playout);
         }
+
+        m_playout = (HashPLayout*)hash_put(m_playout, &newLayout);
+
+        return newLayout.ptr;
     }
 
-    return hash % NB_CACHE_LAYOUT;
+    return elem->ptr;
 }
 
 static inline float getFontOffsetY(IDWriteFactory* factory, IDWriteTextFormat* txtFormat) {

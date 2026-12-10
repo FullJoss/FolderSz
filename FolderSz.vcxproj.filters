@@ -70,6 +70,12 @@
     <Filter Include="Source Files\platform\win32">
       <UniqueIdentifier>{07fec6cc-b06d-4de5-88a9-22ace465bbbf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\platform\hash">
+      <UniqueIdentifier>{8903cac2-53ae-4420-a828-9c416d3ed00e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform\hash">
+      <UniqueIdentifier>{9ef87d73-089e-4e98-a572-58396110e60a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c">
@@ -167,6 +173,9 @@
     </ClCompile>
     <ClCompile Include="src\platform\win32\window_win32.c">
       <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\hash\hash_fnv1a.c">
+      <Filter>Source Files\platform\hash</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -271,6 +280,12 @@
     </ClInclude>
     <ClInclude Include="includes\platform\worker.h">
       <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\platform\hash\fnv1a.h">
+      <Filter>Header Files\platform\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\platform\hash\raw.h">
+      <Filter>Header Files\platform\hash</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

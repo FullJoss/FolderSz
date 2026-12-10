@@ -8,6 +8,7 @@
 #include "cache.h"
 #include "cache/priv.h"
 #include "dialog.h"
+#include "hash/fnv1a.h"
 #include <wchar.h>
 
 
@@ -29,7 +30,7 @@ static uint64_t get_size_by_path(size_t lenPath, uint32_t lastModif)
 {
     uint64_t totalSize = 0;
 
-    uint64_t hashPath = fnv_1a(g_PathBuffer);
+    uint64_t hashPath = fnv1a_str(g_PathBuffer);
 
     CacheStatus sresult = cache_find_size(hashPath, lastModif, &totalSize);
 

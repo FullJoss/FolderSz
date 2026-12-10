@@ -74,26 +74,6 @@ void cache_update(uint64_t hash, uint64_t size, uint32_t time) {
     cache->derniereModif = time;
 }
 
-uint64_t fnv_1a(const wchar_t* chemin)
-{
-    uint64_t hash = 0xcbf29ce484222325ULL;
-    const uint64_t prime = 0x100000001b3ULL;
-
-    for (size_t i = 0; chemin[i] != L'\0'; ++i)
-    {
-        // two bytes (UNICODE)
-        uint8_t byte1 = (uint8_t)(chemin[i] & 0xFF);
-        hash ^= byte1;
-        hash *= prime;
-
-        uint8_t byte2 = (uint8_t)((chemin[i] >> 8) & 0xFF);
-        hash ^= byte2;
-        hash *= prime;
-    }
-
-    return hash;
-}
-
 static inline bool move_cursor_index(size_t* i, uint64_t hash) {
     size_t begin = *i;
     while (isCacheNotFounded(*i, hash)) {

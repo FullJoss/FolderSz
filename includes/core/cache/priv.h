@@ -14,7 +14,7 @@ extern unsigned g_CacheBuckets[MAX_CACHE_ENTRIES];
 extern CacheVec g_CacheEntriesVec;
 extern int cache_not_opened;
 
-uint64_t fnv_1a(const wchar_t* chemin);
+
 void cache_update(uint64_t hash, uint64_t size, uint32_t time);
 CacheStatus cache_find_size(uint64_t hash, uint32_t dateActuelle, uint64_t* outTaille);
 

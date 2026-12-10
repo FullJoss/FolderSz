@@ -159,6 +159,7 @@
     <ClCompile Include="src\platform\choice_explorer.c" />
     <ClCompile Include="src\platform\dialog_win32.c" />
     <ClCompile Include="src\platform\dpi.c" />
+    <ClCompile Include="src\platform\hash\hash_fnv1a.c" />
     <ClCompile Include="src\platform\win32\window_win32.c" />
     <ClCompile Include="src\platform\win32\worker_win32.c" />
     <ClCompile Include="src\platform\window\window.c" />
@@ -190,6 +191,8 @@
     <ClInclude Include="includes\platform\choice_explorer.h" />
     <ClInclude Include="includes\platform\dialog.h" />
     <ClInclude Include="includes\platform\dpi.h" />
+    <ClInclude Include="includes\platform\hash\raw.h" />
+    <ClInclude Include="includes\platform\hash\fnv1a.h" />
     <ClInclude Include="includes\platform\window.h" />
     <ClInclude Include="includes\platform\window\defs.h" />
     <ClInclude Include="includes\platform\window\event.h" />
