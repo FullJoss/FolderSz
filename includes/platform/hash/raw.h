@@ -11,30 +11,18 @@ struct HashTable {
 	size_t count;
 	size_t elemSize;
 };
-static inline size_t sizeof_Hash(size_t count, size_t elemSize) {
-	return sizeof(HashTable) + count * (elemSize + sizeof(unsigned));
-}
-static inline unsigned* hash_buckets(HashTable* t) {
-	return (unsigned*)((char*)(t+1) + t->capacity * t->elemSize);
-}
-static inline void* hash_entrie_at(void* array, size_t idx) {
-	HashTable* table = (HashTable*)array - 1;
-	unsigned* buckets = hash_buckets(table);
-	return (char*)array + buckets[idx] * table->elemSize;
-}
-static inline bool hash_is_full(void* array) {
-	HashTable* table = (HashTable*)array - 1;
-	return table->count >= table->capacity;
-}
-static inline size_t hash_count(void* hashArray) {
-    HashTable* table = (HashTable*)hashArray - 1;
-    return table->count;
-}
+
+static inline size_t tableSize(size_t count, size_t elemSize);
+static inline void* hashEntries(HashTable* t);
+static inline unsigned* hashBuckets(HashTable* t);
+static inline void* hashAtBucketIdx(void* array, size_t idx);
+static inline uint64_t hashGetHash64(void* addrElem);
+static inline HashTable* hashRehashing(HashTable* table);
 
 void* hash_alloc(size_t count, size_t sizeElement) {
 	if (count < 8) count = 8;
 
-	struct HashTable* table = (HashTable*)malloc(sizeof_Hash(count, sizeElement));
+	struct HashTable* table = (HashTable*)malloc(tableSize(count, sizeElement));
 	if (!table) return NULL;
 
 	table->capacity = count;
@@ -42,7 +30,7 @@ void* hash_alloc(size_t count, size_t sizeElement) {
 	table->elemSize = sizeElement;
 	void* map = (table + 1);
 
-	memset(hash_buckets(table), 0xff, count * sizeof(unsigned));
+	memset(hashBuckets(table), 0xff, count * sizeof(unsigned));
 
 	return map;
 }
@@ -50,47 +38,22 @@ void* hash_alloc(size_t count, size_t sizeElement) {
 void* hash_put(void* hashArray, void* elemData) {
     HashTable* table = (HashTable*)hashArray - 1;
 
-    // 1. Redimensionner à 75% de charge (évite de bloquer le linear probing)
     if (table->count * 4 >= table->capacity * 3) {
-        size_t newCapacity = table->capacity * 2;
-        HashTable* tmp = (HashTable*)realloc(table, sizeof_Hash(newCapacity, table->elemSize));
-        if (!tmp) return hashArray;
-
-        table = tmp;
-        table->capacity = newCapacity;
-        hashArray = (void*)(table + 1);
-
-        // 2. Réinitialiser tous les buckets à -1 (0xFFFFFFFF)
-        unsigned* buckets = hash_buckets(table);
-        memset(buckets, -1, table->capacity * sizeof(unsigned));
-
-        // 3. Réinsérer depuis le tableau dense (de 0 à count - 1)
-        for (size_t i = 0; i < table->count; i++) {
-            void* elem = (char*)hashArray + i * table->elemSize;
-            uint64_t key;
-            memcpy(&key, elem, sizeof(uint64_t)); // Attention: suppose elemSize >= 8
-
-            size_t idx = key & (table->capacity - 1);
-            while (buckets[idx] != (unsigned)-1) {
-                idx = (idx + 1) & (table->capacity - 1);
-            }
-            buckets[idx] = (unsigned)i;
-        }
+        HashTable* newTable = hashRehashing(table);
+        if (!newTable) return hashArray;
+        table = newTable;
+        hashArray = hashEntries(newTable);
     }
 
-    // 4. Chercher une place libre (ou vérifier si l'élément existe déjà)
-    uint64_t newKey;
-    memcpy(&newKey, elemData, sizeof(uint64_t));
+    uint64_t hash = hashGetHash64(elemData);
+    unsigned* buckets = hashBuckets(table);
 
-    unsigned* buckets = hash_buckets(table);
-    size_t idx = newKey & (table->capacity - 1);
+    size_t idx = hash & (table->capacity - 1);
 
     while (buckets[idx] != (unsigned)-1) {
-        // Optionnel : vérifier ici si l'élément existe déjà pour le mettre à jour
         idx = (idx + 1) & (table->capacity - 1);
     }
 
-    // 5. Copier l'élément et enregistrer son index
     char* dest = (char*)hashArray + table->count * table->elemSize;
     memcpy(dest, elemData, table->elemSize);
 
@@ -106,7 +69,7 @@ void* hash_get(void* hashArray, uint64_t hash) {
     HashTable* table = (HashTable*)hashArray - 1;
     size_t idx = hash & (table->capacity - 1);
     size_t iStart = idx;
-    unsigned* buckets = hash_buckets(table);
+    unsigned* buckets = hashBuckets(table);
     uint64_t hashCache;
 
     while (buckets[idx] != (unsigned)(-1)) {
@@ -130,5 +93,67 @@ void hash_clear(void* hashArray) {
     if (!hashArray) return;
     HashTable* table = (HashTable*)hashArray - 1;
     table->count = 0;
-    memset(hash_buckets(table), 0xff, table->capacity * sizeof(unsigned));
+    memset(hashBuckets(table), 0xff, table->capacity * sizeof(unsigned));
+}
+
+bool hash_is_full(void* array) {
+    HashTable* table = (HashTable*)array - 1;
+    return table->count >= table->capacity;
+}
+
+size_t hash_count(void* hashArray) {
+    HashTable* table = (HashTable*)hashArray - 1;
+    return table->count;
+}
+
+
+
+
+static inline size_t tableSize(size_t count, size_t elemSize) {
+    return sizeof(HashTable) + count * (elemSize + sizeof(unsigned));
+}
+static inline void* hashEntries(HashTable* t) {
+    return (t + 1);
+}
+static inline unsigned* hashBuckets(HashTable* t) {
+    char* map = (char*)hashEntries(t);
+    return (unsigned*)(map + t->capacity * t->elemSize);
+}
+static inline void* hashAtBucketIdx(void* array, size_t idx) {
+    HashTable* table = (HashTable*)array - 1;
+    unsigned* buckets = hashBuckets(table);
+    return (char*)array + buckets[idx] * table->elemSize;
+}
+
+static inline uint64_t hashGetHash64(void* addrElem) {
+    uint64_t hash;
+    memcpy(&hash, addrElem, sizeof(uint64_t));
+    return hash;
+}
+
+static inline HashTable* hashRehashing(HashTable* table) {
+    size_t newCapacity = table->capacity * 2;
+    HashTable* tmp = (HashTable*)realloc(table, tableSize(newCapacity, table->elemSize));
+    if (!tmp) return NULL;
+
+    table = tmp;
+    table->capacity = newCapacity;
+
+    void*     entries = hashEntries(table);
+    unsigned* buckets = hashBuckets(table);
+
+    memset(buckets, -1, table->capacity * sizeof(unsigned));
+
+    for (size_t i = 0; i < table->count; i++) {
+        void* elem = (char*)entries + i * table->elemSize;
+        uint64_t hash = hashGetHash64(elem);
+
+        size_t idx = hash & (table->capacity - 1);
+        while (buckets[idx] != (unsigned)-1) {
+            idx = (idx + 1) & (table->capacity - 1);
+        }
+        buckets[idx] = (unsigned)i;
+    }
+
+    return table;
 }

@@ -8,6 +8,7 @@ typedef struct Font Font;
 struct Font {
     IDWriteFactory* pDWriteFactory;
     IDWriteTextFormat* pTextFormat;
+    IDWriteInlineObject* pEllipsis;
 
     float font_size;
     float offsetY;
@@ -17,4 +18,4 @@ struct Font {
 
 bool font_init(Font* font, float size);
 void font_dispose(Font* font);
-IDWriteTextLayout* get_font_layout(Font* font, wchar_t* text, RectF* rect);
+IDWriteTextLayout* get_font_layout(Font* font, wchar_t* text, RectF* rect, bool centered);

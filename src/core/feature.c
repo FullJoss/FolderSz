@@ -15,6 +15,7 @@
 #include "window.h"
 
 wchar_t *current_path = NULL;
+static int g_folderIconIndex = -1;
 
 static inline void PushData(wchar_t* pathElement, ElementFile* element, WIN32_FIND_DATAW* data);
 static inline void AttachIcon(ElementFile* element, wchar_t* path, SHFILEINFOW* sfiFile, WIN32_FIND_DATAW* data);
@@ -159,16 +160,40 @@ static inline void PushData(wchar_t *pathElement, ElementFile* element, WIN32_FI
 }
 
 static inline void AttachIcon(ElementFile* element, wchar_t *path, SHFILEINFOW* sfiFile, WIN32_FIND_DATAW *data) {
-    SHGetFileInfoW(
-        path,
-        data->dwFileAttributes,
-        sfiFile,
-        sizeof(*sfiFile),
-        SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES);
+    if (data->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+        element->indexIcon = GetDefaultFolderIconIndex();
+    }
+    else {
+        SHGetFileInfoW(
+            path,
+            data->dwFileAttributes,
+            sfiFile,
+            sizeof(*sfiFile),
+            SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES);
 
-    element->indexIcon = sfiFile->iIcon;
+        element->indexIcon = sfiFile->iIcon;
+    }
 }
 
+static int GetDefaultFolderIconIndex(void) {
+    if (g_folderIconIndex >= 0) {
+        return g_folderIconIndex;
+    }
+
+    SHFILEINFOW sfi = { 0 };
+    DWORD_PTR res = SHGetFileInfoW(
+        L"folder",
+        FILE_ATTRIBUTE_DIRECTORY,
+        &sfi,
+        sizeof(sfi),
+        SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
+    );
+
+    if (res != 0) {
+        g_folderIconIndex = sfi.iIcon;
+    }
+    return g_folderIconIndex;
+}
 
 static BOOL FilterSpecificPath(const wchar_t* path)
 {

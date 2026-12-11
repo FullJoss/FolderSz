@@ -183,13 +183,12 @@ error_init:
     }
 
     void renderer_text(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color) {
-        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect);
+        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect, false);
         drawText(renderer, layout, rect, color);
     }
 
     void renderer_text_centered(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color) {
-        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect);
-        layout->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        IDWriteTextLayout* layout = get_font_layout(&renderer->font, text, &rect, true);
         drawText(renderer, layout, rect, color);
     }
 
@@ -288,7 +287,7 @@ static inline void drawText(Renderer* renderer, IDWriteTextLayout* layout, RectF
     float centreRectY = (rect.top + rect.bottom) / 2.0f;
     float x = rect.left;
     float y = centreRectY - renderer->font.offsetY;
-    
+
     renderer->brush->SetColor(renderer->colors[color]);
     renderer->target->DrawTextLayout(D2D1::Point2F(x, y), layout, renderer->brush);
 }
