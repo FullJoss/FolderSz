@@ -15,9 +15,10 @@
 #define MAX_LISTVIEW_ELEMENT 5
 
 typedef struct {
-    Window* window;
     wchar_t* path;
     FileVec* lf;
+    Window* window;
+    ListView* listview;
 } ScanArg;
 
 extern wchar_t *current_path;

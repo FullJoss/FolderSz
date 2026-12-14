@@ -185,6 +185,11 @@ static ActionResult listview_on_key_down(ListView* lv, CompContext* ctx) {
     return ACT_RESULT_NOTHING;
 }
 
+void listview_sort(ListView* lv) {
+    if (lv->columns.idx_sort < 0) lv->columns.idx_sort = 0;
+    sort(lv);
+}
+
 void listview_update(ListView* lv, void* data, unsigned count) {
     // reinitialize
     lv->rows.idx_hover= -1;
@@ -199,7 +204,7 @@ void listview_update(ListView* lv, void* data, unsigned count) {
         // Transfert
         lv->rows.ptr = data;
         lv->rows.count = count;
-
+       
         // Calcul 
         float totalContentH = lv->rows.count * (ROW_HEIGHT + ROW_GAP);
         float viewH = rectF_height(&lv->itemsArea);
@@ -211,8 +216,13 @@ void listview_update(ListView* lv, void* data, unsigned count) {
         lv->maxThumbY = viewH - lv->sbThumbHeight;
         lv->enableScroll = lv->maxScrollPos > 0;
 
-        if (lv->columns.idx_sort < 0) lv->columns.idx_sort = 0;
-        sort(lv);
+        if (lv->columns.idx_sort >= 0)
+        {
+            sort(lv);
+        }
+        else {
+            copyRawToVec(data, count, &lv->sortedRows, lv->rows.size_item);
+        }
     }
 }
 

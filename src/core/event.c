@@ -16,7 +16,7 @@
 static wchar_t m_current_path[MAX_PATH] = { 0 };
 BOOL g_TriCroissant = FALSE;
 
-static void LaunchThreadScanner(Window* window, FileVec* lf, wchar_t* path);
+static void LaunchThreadScanner(Window* window, ListView* lv, FileVec* lf, wchar_t* path);
 
 void event_open_dialog(Button* sender, WindowContext* context)
 {
@@ -83,14 +83,15 @@ void StartScanFolder(Window* window, wchar_t* path, ListView* lv) {
     FileVec* lf = ScanFilePath(path);
     listview_update(lv, lf->data, lf->count);
 
-    LaunchThreadScanner(window, lf, path);
+    LaunchThreadScanner(window, lv, lf, path);
 }
 
-static void LaunchThreadScanner(Window* window, FileVec* lf, wchar_t* path) {
+static void LaunchThreadScanner(Window* window, ListView* lv, FileVec* lf, wchar_t* path) {
     static ScanArg scanData = { 0 };
     scanData.window = window;
     scanData.lf = lf;
     scanData.path = path;
+    scanData.listview = lv;
 
     worker_wake_up(window->worker, feature_async_scan, &scanData);
 }

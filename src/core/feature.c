@@ -13,6 +13,7 @@
 #include "backend.h"
 #include "tick.h"
 #include "window.h"
+#include "components/listview/event.h"
 
 wchar_t *current_path = NULL;
 static int g_folderIconIndex = -1;
@@ -70,10 +71,13 @@ void feature_async_scan(ScanArg* arg) {
             PathCombineW(completePath, path, element->name);
             element->size = SearchFolderSize(completePath, element->lastUpdate);
             RemoveFlagsElement(element, ElementDirWithoutSize);
+            
             window_invalidate(arg->window, NULL);
         }
     }
 
+    listview_sort(arg->listview);
+    window_invalidate(arg->window, NULL);
 }
 
 FileVec* ScanFilePath(const wchar_t *dossierPath)
