@@ -135,16 +135,16 @@ void select_row_by_key(ListView* lv, uint64_t keycode, WindowContext* winCtx) {
 bool find_row_by_key(ListView* lv, wchar_t key) {
     if (!lv->rows.get_name) return true;
 
-    int iSelect = lv->rows.idx_select;
-    size_t iLimit = lv->sortedRows.count;
+    int iStart = max(0, lv->rows.idx_select);
+    size_t iLimit = lv->rows.count;
 
     bool isFound = false;
 
-    if (iSelect < 0 || iSelect >= iLimit)
-        return;
+    if (iStart >= iLimit)
+        return false;
 
-    int iNext = (iSelect + 1) % iLimit;
-    for (iNext; iNext != iSelect; iNext = (iNext + 1) % iLimit) {
+    int iNext = (iStart + 1) % iLimit;
+    for (iNext; iNext != iStart; iNext = (iNext + 1) % iLimit) {
         void* prow = lv->sortedRows.data[iNext];
         wchar_t* row_name = lv->rows.get_name(prow);
         wchar_t letterName = (*row_name);
