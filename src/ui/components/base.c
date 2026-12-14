@@ -2,18 +2,31 @@
 
 
 ActionResult comp_mouse_move(Component* comp, CompContext* ctx) {
-    StateComponent newstate = COMP_STATE_IDLE;
     ActionResult result = ACT_RESULT_NOTHING;
-	PointF mouse = ctx->mouse;
 
-    if (pt_in_rectF(&comp->bounds, mouse) || comp->state == COMP_STATE_PRESS) {
-        newstate = comp->state == COMP_STATE_PRESS ? COMP_STATE_PRESS : COMP_STATE_HOVER;
-        if (comp->vtbl->on_mouse_move)
+    StateComponent state = comp->state;
+    StateComponent next = state;         
+
+    bool inside = (state == COMP_STATE_PRESS) || pt_in_rectF(&comp->bounds, ctx->mouse);
+
+    if (inside) {
+        if (state == COMP_STATE_IDLE) {
+            next = COMP_STATE_HOVER;
+            if (comp->vtbl->on_mouse_in)
+                result = comp->vtbl->on_mouse_in(comp, ctx);
+        }
+        else if (comp->vtbl->on_mouse_move) {
             result = comp->vtbl->on_mouse_move(comp, ctx);
-    } 
+        }
+    }
+    else if (state == COMP_STATE_HOVER) {
+        next = COMP_STATE_IDLE;
+        if (comp->vtbl->on_mouse_out)
+            result = comp->vtbl->on_mouse_out(comp, ctx);
+    }
 
-    if (comp->state != newstate) {
-        comp->state = newstate;
+    if (next != state) {
+        comp->state = next;
         result |= ACT_RESULT_REDRAW;
     }
 

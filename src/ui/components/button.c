@@ -15,6 +15,8 @@ Button btn_create(const wchar_t* name, ButtonEvent event) {
 		NULL,
 		NULL,
 		NULL,
+		NULL,
+		NULL,
 		btn_key_down,
 		btn_draw
 	};

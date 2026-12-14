@@ -7,6 +7,7 @@ static ActionResult listview_on_mouse_left_down(ListView* lv, CompContext* ctx);
 static ActionResult listview_on_mouse_left_up(ListView* listView, CompContext* ctx);
 static ActionResult listview_on_mouse_dbl_click(ListView* lv, CompContext* ctx);
 static ActionResult listview_on_mouse_move(ListView* lv, CompContext* ctx);
+static ActionResult listview_on_mouse_out(ListView* lv, CompContext* ctx);
 static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext* ctx);
 static ActionResult listview_on_key_down(ListView* lv, CompContext* ctx);
 
@@ -16,6 +17,8 @@ ListView listview_create(LV_Column* column, size_t column_count, size_t sizeItem
         listview_on_mouse_left_up,
         listview_on_mouse_dbl_click,
         listview_on_mouse_move,
+        NULL,
+        listview_on_mouse_out,
         listview_on_mouse_wheel,
         listview_on_key_down,
         listview_draw
@@ -144,6 +147,11 @@ static ActionResult listview_on_mouse_move(ListView* lv, CompContext* ctx) {
     }
 
     return ACT_RESULT_NOTHING;
+}
+
+static ActionResult listview_on_mouse_out(ListView* lv, CompContext* ctx) {
+    lv->rows.idx_hover = -1;
+    lv->columns.idx_hover = -1;
 }
 
 static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext* ctx) {

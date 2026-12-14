@@ -56,6 +56,8 @@ struct VTableComponent {
     ActionResult(*on_click_up)(Component* self, CompContext* ctx);
     ActionResult(*on_dbl_click)(Component* self, CompContext* ctx);
     ActionResult(*on_mouse_move)(Component* self, CompContext* ctx);
+    ActionResult(*on_mouse_in)(Component* self, CompContext* ctx);
+    ActionResult(*on_mouse_out)(Component* self, CompContext* ctx);
     ActionResult(*on_mouse_wheel)(Component* self, CompContext* ctx);
     ActionResult(*on_key_down)(Component* self, CompContext* ctx);
     void(*on_paint)(Component* self, Renderer* renderer);
