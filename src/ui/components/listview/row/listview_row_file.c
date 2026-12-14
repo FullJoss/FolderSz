@@ -59,7 +59,6 @@ void lv_row_file_draw(Renderer* r, LV_Columns* cols, void* rowraw, RectF* bounds
     }
 }
 
-
 void lv_row_file_dbl_click(ListView* lv, WindowContext* ctx) {
     if (lv->rows.idx_select < 0 || lv->rows.idx_select >= lv->rows.count)
         return;

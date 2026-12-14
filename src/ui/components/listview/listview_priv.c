@@ -1,6 +1,6 @@
 #include "components/listview/priv.h"
 
-static inline void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending);
+static inline void customSort(Vec_Ptr* tab, size_t nb, CallbackSort funcSort, BOOL isAscending);
 static inline void selectByDir(ListView* lv, int coef);
 
 int search_column_x_collision(LV_Columns* columns, float xmouse, float initial) {
@@ -24,7 +24,7 @@ void sort(ListView* lv) {
     unsigned row_size = lv->rows.size_item;
 
     copyRawToVec(lv->rows.ptr, lv->rows.count, &lv->sortedRows, row_size);
-    customSort(&lv->sortedRows, lv->sortedRows.count, row_size, col->FuncComparison, lv->ascendingSort);
+    customSort(&lv->sortedRows, lv->sortedRows.count, col->FuncComparison, lv->ascendingSort);
 }
 
 void select_item(ListView* lv, int y) {
@@ -72,7 +72,7 @@ int search_item_by_coord(ListView* lv, float y) {
     return newhoverI;
 }
 
-static void customSort(Vec_Ptr* tab, size_t nb, size_t sizeElem, CallbackSort funcSort, BOOL isAscending) {
+static void customSort(Vec_Ptr* tab, size_t nb, CallbackSort funcSort, BOOL isAscending) {
 
     for (size_t i = 0; i < nb - 1; i++) {
 
@@ -133,6 +133,8 @@ void select_row_by_key(ListView* lv, uint64_t keycode, WindowContext* winCtx) {
 }
 
 bool find_row_by_key(ListView* lv, wchar_t key) {
+    if (!lv->rows.get_name) return true;
+
     int iSelect = lv->rows.idx_select;
     size_t iLimit = lv->sortedRows.count;
 
@@ -143,8 +145,9 @@ bool find_row_by_key(ListView* lv, wchar_t key) {
 
     int iNext = (iSelect + 1) % iLimit;
     for (iNext; iNext != iSelect; iNext = (iNext + 1) % iLimit) {
-        void* row = lv->sortedRows.data + iNext * lv->rows.size_item;
-        wchar_t letterName = ((LV_Row_Base*)row)->text[0];
+        void* prow = lv->sortedRows.data[iNext];
+        wchar_t* row_name = lv->rows.get_name(prow);
+        wchar_t letterName = (*row_name);
 
         if (letterName == key || letterName - 32 == key) {
             lv->rows.idx_select = iNext;

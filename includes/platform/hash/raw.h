@@ -12,6 +12,10 @@ struct HashTable {
 	size_t elemSize;
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 static inline size_t tableSize(size_t count, size_t elemSize);
 static inline void* hashEntries(HashTable* t);
 static inline unsigned* hashBuckets(HashTable* t);
@@ -19,10 +23,10 @@ static inline void* hashAtBucketIdx(void* array, size_t idx);
 static inline uint64_t hashGetHash64(void* addrElem);
 static inline HashTable* hashRehashing(HashTable* table);
 
-void* hash_alloc(size_t count, size_t sizeElement) {
+static void* hash_alloc(size_t count, size_t sizeElement) {
 	if (count < 8) count = 8;
 
-	struct HashTable* table = (HashTable*)malloc(tableSize(count, sizeElement));
+	HashTable* table = (HashTable*)malloc(tableSize(count, sizeElement));
 	if (!table) return NULL;
 
 	table->capacity = count;
@@ -35,7 +39,7 @@ void* hash_alloc(size_t count, size_t sizeElement) {
 	return map;
 }
 
-void* hash_put(void* hashArray, void* elemData) {
+static void* hash_put(void* hashArray, void* elemData) {
     HashTable* table = (HashTable*)hashArray - 1;
 
     if (table->count * 4 >= table->capacity * 3) {
@@ -63,7 +67,7 @@ void* hash_put(void* hashArray, void* elemData) {
     return hashArray;
 }
 
-void* hash_get(void* hashArray, uint64_t hash) {
+static void* hash_get(void* hashArray, uint64_t hash) {
     if (!hashArray) return NULL;
 
     HashTable* table = (HashTable*)hashArray - 1;
@@ -89,19 +93,19 @@ void* hash_get(void* hashArray, uint64_t hash) {
     return NULL;
 }
 
-void hash_clear(void* hashArray) {
+static void hash_clear(void* hashArray) {
     if (!hashArray) return;
     HashTable* table = (HashTable*)hashArray - 1;
     table->count = 0;
     memset(hashBuckets(table), 0xff, table->capacity * sizeof(unsigned));
 }
 
-bool hash_is_full(void* array) {
+static bool hash_is_full(void* array) {
     HashTable* table = (HashTable*)array - 1;
     return table->count >= table->capacity;
 }
 
-size_t hash_count(void* hashArray) {
+static size_t hash_count(void* hashArray) {
     HashTable* table = (HashTable*)hashArray - 1;
     return table->count;
 }
@@ -157,3 +161,7 @@ static inline HashTable* hashRehashing(HashTable* table) {
 
     return table;
 }
+
+#ifdef __cplusplus
+}
+#endif

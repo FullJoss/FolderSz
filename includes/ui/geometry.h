@@ -30,3 +30,20 @@ static inline bool pt_in_rectF(const RectF* rect, PointF p) {
 	return (p.x >= rect->left && p.x < rect->right &&
 		p.y >= rect->top && p.y < rect->bottom);
 }
+
+static inline bool rectF_intersect(const RectF* A, const RectF* B) {
+	if (A->left <= B->right && A->right >= B->left)
+		if (A->top <= B->bottom || A->bottom >= B->top)
+			return true;
+	return false;
+}
+
+static inline RectF rectF_union(const RectF* A, const RectF* B) {
+	RectF result = {
+		A->left < B->left ? A->left : B->left,
+		A->top < B->top ? A->top : B->top,
+		A->right > B->right ? A->right : B->right,
+		A->bottom > B->bottom ? A->bottom : B->bottom,
+	};
+	return result;
+}

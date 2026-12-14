@@ -5,6 +5,8 @@
 #include <d2d1.h>
 #include <dwrite.h>
 #include <wincodec.h>
+#include <stdint.h>
+#include "hash/raw.h"
 
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dwrite.lib")
@@ -15,13 +17,18 @@ struct Renderer {
     ID2D1SolidColorBrush* brush;
 
     Font font;
-
+    
     D2D1_COLOR_F colors[IC_COUNT];
+};
+
+struct HashHICON {
+    uint64_t hash;
+    ID2D1Bitmap* pBmp;
 };
 
 static int dark_mode_on = 1;
 static PointF dpi = { 96.0f, 96.0f };
-static ID2D1Bitmap* _cache_arr[1024] = { NULL };
+static HashHICON* arr_hicon = NULL;
 static HIMAGELIST g_hImgList = NULL;
 
 static inline void drawText(Renderer* renderer, IDWriteTextLayout* layout, RectF rect, ColorIndex color);
@@ -110,7 +117,8 @@ extern "C"
         }
 
         font_init(&renderer->font, 14.0f);
-        
+        arr_hicon = (HashHICON*)hash_alloc(8, sizeof(HashHICON));
+
         return renderer;
 
 error_init:
@@ -202,7 +210,8 @@ error_init:
         Renderer* r,
         float centerX,   // Centre horizontal de la colonne
         float centerY,   // Centre vertical de la flèche
-        bool ascending   // true = flèche vers le haut (^), false = vers le bas (v)
+        bool ascending,  // true = flèche vers le haut (^), false = vers le bas (v)
+        ColorIndex color
     ) {
         const float halfWidth = 4.0f;  // Demi-largeur de la flèche (8px au total)
         const float halfHeight = 2.0f; // Demi-hauteur de la flèche (4px au total)
@@ -216,21 +225,27 @@ error_init:
         D2D1_POINT_2F right = D2D1::Point2F(centerX + halfWidth, baseY);
 
         // Dessine les deux segments du chevron avec une épaisseur de 1.5px
+        r->brush->SetColor(r->colors[color]);
         r->target->DrawLine(left, tip, r->brush, 1.5f);
         r->target->DrawLine(tip, right, r->brush, 1.5f);
     }
 
 
     static inline ID2D1Bitmap* get_HICON(Renderer* r, int indexIcon) {
-        if (indexIcon < 0 || indexIcon >= 1024)
+        if (indexIcon < 0)
             return NULL;
+        
+        HashHICON* hsh = reinterpret_cast<HashHICON*>(hash_get(arr_hicon, indexIcon));
 
-        if (_cache_arr[indexIcon]) return _cache_arr[indexIcon];
+        if (hsh)
+            return hsh->pBmp;
+
+        HashHICON nhsh = { 0 };
+        nhsh.hash = indexIcon;
 
         int w = 0, h = 0;
         ImageList_GetIconSize(g_hImgList, &w, &h);
-
-        // 1. Créer un buffer mémoire 32 bits BGRA (top-down grâce à -h)
+        
         BITMAPINFO bi = {};
         bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         bi.bmiHeader.biWidth = w;
@@ -263,19 +278,19 @@ error_init:
             px[2] = (px[2] * a) / 255; // Rouge prémultiplié
         }
 
-        // 4. Créer directement le ID2D1Bitmap sur votre HwndRenderTarget
         D2D1_BITMAP_PROPERTIES props = D2D1::BitmapProperties(
             D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)
         );
-        r->target->CreateBitmap(D2D1::SizeU(w, h), pixels, w * 4, &props, &_cache_arr[indexIcon]);
+        r->target->CreateBitmap(D2D1::SizeU(w, h), pixels, w * 4, &props, &nhsh.pBmp);
 
-        // 5. Nettoyage GDI immédiat
         SelectObject(hdcMem, oldBmp);
         DeleteObject(hBmp);
         DeleteDC(hdcMem);
         ReleaseDC(nullptr, hdcScreen);
 
-        return _cache_arr[indexIcon];
+        arr_hicon = (HashHICON*)hash_put(arr_hicon, &nhsh);
+
+        return nhsh.pBmp;
     }
 
     PointF renderer_get_dpi() {

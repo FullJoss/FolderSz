@@ -16,9 +16,10 @@ extern "C" {
 	void renderer_text(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color);
 	void renderer_text_centered(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color);
 	void renderer_draw_os_image(Renderer* renderer, RectF rect, int indexIcon);
-	void renderer_draw_arrow(Renderer* renderer, float xCenter, float yCenter, bool ascending);
+	void renderer_draw_arrow(Renderer* renderer, float xCenter, float yCenter, bool ascending, ColorIndex color);
 	PointF renderer_get_dpi();
 
+	void renderer_set_limit(Renderer* renderer, RectF r);
 	void renderer_clip_rect_push(Renderer* renderer, RectF rect);
 	void renderer_clip_rect_pop(Renderer* renderer);
 #ifdef __cplusplus

@@ -7,7 +7,7 @@ Window* win_create(const wchar_t* title, unsigned width, unsigned height);
 
 int window_run(Window* window);
 void window_initialize(Window* pWin);
-void window_invalidate(Window* window);
+void window_invalidate(Window* window, RectF* rdirty);
 void window_beep(Window* window);
 void window_track_mouse_start(Window* window);
 void window_track_mouse_stop(Window* window);

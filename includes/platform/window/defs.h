@@ -18,6 +18,8 @@ struct Window {
 	Worker* worker;
 	wchar_t* title;
 
+	RectF rdirty;
+
 	unsigned width;
 	unsigned height;
 	float dpi_coef;

@@ -63,6 +63,7 @@ int main()
     listview_add_col(&lv_column[1], L"Size", 0.3f, CompareBySize);
 
     ui.listview.on_dbl_click_item = lv_row_file_dbl_click;
+    ui.listview.rows.get_name = lv_row_file_name;
     g_rects[RECT_LAYOUT_LIST_VIEW] = &ui.listview.b.bounds;
 
     /* ------------------------------------------------------------ */

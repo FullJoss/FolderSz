@@ -46,7 +46,7 @@ static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bound
         if (i == indexSort) {
             float xCenter = titleZone.right - padding_left;
             float yCenter = titleZone.top + rectF_height(&titleZone) / 2.0f;
-            renderer_draw_arrow(r, xCenter, yCenter, isAscending);
+            renderer_draw_arrow(r, xCenter, yCenter, isAscending, IC_LV_ROW_SELECT_BORDER);
         }
 
         renderer_text(r, column->name, textZone, IC_TEXT);

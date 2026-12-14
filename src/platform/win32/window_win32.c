@@ -186,8 +186,25 @@ static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     return DefWindowProcW(hwnd, uMsg, wParam, lParam);
 }
 
-void window_invalidate(Window* window) {
-    InvalidateRect(window->handle, NULL, FALSE);
+void window_invalidate(Window* window, RectF* rect) {
+    if (rect) {
+        RECT r = {
+            (LONG)rect->left,
+            (LONG)rect->top,
+            (LONG)rect->right,
+            (LONG)rect->bottom
+        };
+        window->rdirty = rectF_union(&window->rdirty, rect);
+        InvalidateRect(window->handle, &r, FALSE);
+    }
+    else {
+        window->rdirty = (RectF){
+            0.0f, 0.0f, 
+            (float)window->width, 
+            (float)window->height 
+        };                     
+        InvalidateRect(window->handle, NULL, FALSE);
+    }
 }
 
 void window_beep(Window* window) {

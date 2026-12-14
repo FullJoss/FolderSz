@@ -200,8 +200,6 @@ void listview_update(ListView* lv, void* data, unsigned count) {
         lv->rows.ptr = data;
         lv->rows.count = count;
 
-        copyRawToVec(lv->rows.ptr, lv->rows.count, &lv->sortedRows, lv->rows.size_item);
-
         // Calcul 
         float totalContentH = lv->rows.count * (ROW_HEIGHT + ROW_GAP);
         float viewH = rectF_height(&lv->itemsArea);
@@ -212,6 +210,9 @@ void listview_update(ListView* lv, void* data, unsigned count) {
         lv->maxScrollPos = max(0.0f, maxScrollPos);
         lv->maxThumbY = viewH - lv->sbThumbHeight;
         lv->enableScroll = lv->maxScrollPos > 0;
+
+        if (lv->columns.idx_sort < 0) lv->columns.idx_sort = 0;
+        sort(lv);
     }
 }
 

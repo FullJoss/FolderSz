@@ -70,7 +70,7 @@ void feature_async_scan(ScanArg* arg) {
             PathCombineW(completePath, path, element->name);
             element->size = SearchFolderSize(completePath, element->lastUpdate);
             RemoveFlagsElement(element, ElementDirWithoutSize);
-            window_invalidate(arg->window);
+            window_invalidate(arg->window, NULL);
         }
     }
 
