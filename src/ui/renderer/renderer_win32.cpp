@@ -6,6 +6,7 @@
 #include <dwrite.h>
 #include <wincodec.h>
 #include <stdint.h>
+#include <cmath>
 #include "hash/raw.h"
 
 #pragma comment(lib, "d2d1.lib")
@@ -185,9 +186,12 @@ error_init:
     }
 
     void renderer_draw_rect(Renderer* renderer, RectF rect, ColorIndex color, float size) {
-        D2D1_RECT_F rectF = { rect.left, rect.top, rect.right, rect.bottom };
+        float usize = std::fabs(size);
+        float o = (size < 0.0f) ? usize : 0.0f;
+        D2D1_RECT_F rectF = { rect.left + o, rect.top + o, rect.right - o, rect.bottom - o };
+        
         renderer->brush->SetColor(renderer->colors[color]);
-        renderer->target->DrawRectangle(&rectF, renderer->brush, size, NULL);
+        renderer->target->DrawRectangle(&rectF, renderer->brush, usize, NULL);
     }
 
     void renderer_text(Renderer* renderer, wchar_t* text, RectF rect, ColorIndex color) {

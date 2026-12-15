@@ -14,7 +14,7 @@ static inline void drawScrollBar(Renderer* r, ListView* lv, int viewHeight, int 
     renderer_fill_rect(r, sbThumb, IC_LV_THUMB);
 
     if (lv->isDraggingScroll)
-        renderer_draw_rect(r, sbThumb, IC_LV_THUMB_DRAG, 1.0f);
+        renderer_draw_rect(r, sbThumb, IC_LV_THUMB_DRAG, -1.0f);
 }
 
 static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bounds, int indexHover, int indexSort, bool isAscending) {

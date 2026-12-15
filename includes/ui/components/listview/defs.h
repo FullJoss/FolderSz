@@ -15,14 +15,14 @@ typedef Vec(void) Vec_LV_Row;
 typedef void (*CallbackDrawLVItem) (Renderer* r, LV_Columns* cols, void* row, RectF* bounds);
 typedef struct Window Window;
 
-#define ROW_HEIGHT              26.0f
+#define ROW_HEIGHT              28.0f
 #define ROW_GAP                  2.0f
 #define ICON_SIZE               16.0f
 #define ARROW_WIDTH             10.0f
 #define ARROW_HEIGHT             6.0f
 #define ARROW_MARGE_RIGHT       10.0f
 #define COL_HEADER_HEIGHT       30.0f
-#define SCROLLBAR_WIDTH          9.0f
+#define SCROLLBAR_WIDTH         10.0f
 #define MIN_THUMB_HEIGHT        20.0f
 
 #define CLAMP(val, vmin, vmax) ( ((val) < (vmin)) ? (vmin) : (((val) > (vmax)) ? (vmax) : (val)) )
