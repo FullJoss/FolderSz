@@ -21,12 +21,15 @@ enum ActionResult {
     ACT_RESULT_TRACK_MOUSE_START = 1 << 1,
     ACT_RESULT_TRACK_MOUSE_STOP = 1 << 2,
     ACT_RESULT_PLAY_SONG_BEEP = 1 << 3,
+    ACT_RESULT_WIN_HIDE = 1 << 4,
 };
 
 enum ComponentType {
+    COMP_TYPE_LABEL,
     COMP_TYPE_BUTTON,
     COMP_TYPE_PROGRESS_BAR,
-    COMP_TYPE_LISTVIEW
+    COMP_TYPE_LISTVIEW,
+    COMP_TYPE_THUMBNAIL
 };
 
 enum StateComponent {

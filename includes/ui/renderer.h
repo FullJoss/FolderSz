@@ -7,7 +7,7 @@ typedef struct Renderer Renderer;
 #ifdef __cplusplus
 extern "C" {
 #endif
-	Renderer* renderer_create(void* hwnd);
+	Renderer* renderer_create(void* hwnd, bool activeDarkMode);
 	void renderer_dispose(Renderer* renderer);
 	void renderer_begin_draw(Renderer* renderer);
 	void renderer_end_draw(Renderer* renderer);

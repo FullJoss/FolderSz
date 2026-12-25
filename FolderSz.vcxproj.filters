@@ -99,11 +99,8 @@
     <ClCompile Include="src\ui\layout.c">
       <Filter>Source Files\ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\theme.c">
+    <ClCompile Include="src\ui\theme_win32.c">
       <Filter>Source Files\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\choice_explorer.c">
-      <Filter>Source Files\platform</Filter>
     </ClCompile>
     <ClCompile Include="src\platform\dpi.c">
       <Filter>Source Files\platform</Filter>
@@ -177,6 +174,12 @@
     <ClCompile Include="src\platform\hash\hash_fnv1a.c">
       <Filter>Source Files\platform\hash</Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\win32\thumbnail_win32.c">
+      <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\select_explorer.c">
+      <Filter>Source Files\core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -193,9 +196,6 @@
     </ClInclude>
     <ClInclude Include="includes\ui\theme.h">
       <Filter>Header Files\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="includes\platform\choice_explorer.h">
-      <Filter>Header Files\platform</Filter>
     </ClInclude>
     <ClInclude Include="includes\platform\dialog.h">
       <Filter>Header Files\platform</Filter>
@@ -286,6 +286,15 @@
     </ClInclude>
     <ClInclude Include="includes\platform\hash\raw.h">
       <Filter>Header Files\platform\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\ui\color.h">
+      <Filter>Header Files\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\platform\thumbnail.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="includes\core\select_explorer.h">
+      <Filter>Header Files\core</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

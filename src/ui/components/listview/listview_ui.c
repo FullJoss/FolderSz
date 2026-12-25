@@ -21,7 +21,6 @@ void listview_draw(ListView* lv, Renderer* r) {
 
         renderer_clip_rect_push(r, lv->itemsArea);
 
-        //IndexRange i_range = getIndexRange(lv, &rcPaint);
         for (int i = 0; i < lv->rows.count; i++) {
             rowBounds.top = lv->itemsArea.top + (i * (ROW_HEIGHT + ROW_GAP)) - lv->scrollPos;
             rowBounds.bottom = rowBounds.top + ROW_HEIGHT;

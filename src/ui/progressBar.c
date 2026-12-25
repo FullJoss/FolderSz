@@ -2,41 +2,30 @@
 #include "progressBar.h"
 
 
-void PaintProgressBar(HDC hdc, ProgressBar* prBr) {
+void progressBar_paint(ProgressBar* prBr, Renderer* renderer) {
 
 	float heightPrBr = 11.0f;
-	RECT rcPrBrBg = { 
+	RectF rcPrBrBg = { 
 		prBr->bounds.left, 
 		prBr->bounds.bottom - heightPrBr,
 		prBr->bounds.right, 
 		prBr->bounds.bottom 
 	};
 
-	FillRect(hdc, &rcPrBrBg, g_brushs[IC_LV_TRACK]);
+	renderer_fill_rect(renderer, prBr->bounds, IC_LV_TRACK);
 
-	int widthPrBr = rcPrBrBg.right - rcPrBrBg.left;
-	int widthValue = (int)(widthPrBr * prBr->value);
-	RECT rcValue = {
+	float widthPrBr = rcPrBrBg.right - rcPrBrBg.left;
+	float widthValue = widthPrBr * prBr->value;
+	RectF rcValue = {
 		rcPrBrBg.left,
 		rcPrBrBg.top,
 		rcPrBrBg.left + widthValue,
 		rcPrBrBg.bottom
 	};
 
-	FillRect(hdc, &rcValue, g_brushs[IC_LV_ROW_SELECT]);
-	FrameRect(hdc, &rcPrBrBg, g_brushs[IC_LV_BORDER]);
-	FrameRect(hdc, &rcValue, g_brushs[IC_LV_THUMB_DRAG]);
+	renderer_fill_rect(renderer, rcValue, IC_LV_ROW_SELECT);
+	renderer_draw_rect(renderer, rcValue, IC_LV_THUMB_DRAG, -1.0f);
+	renderer_draw_rect(renderer, rcPrBrBg, IC_LV_BORDER, -1.0f);
 
-	SetTextColor(hdc, g_colors[IC_TEXT_MUTED]);
-
-	ExtTextOutW(hdc,
-		prBr->bounds.left,
-		prBr->bounds.top,
-		ETO_CLIPPED,
-		&prBr->bounds,
-		prBr->text,
-		(UINT)wcslen(prBr->text),
-		NULL);
-
-	SetTextColor(hdc, g_colors[IC_TEXT]);
+	renderer_text(renderer, prBr->text, prBr->bounds, IC_TEXT_MUTED);
 }

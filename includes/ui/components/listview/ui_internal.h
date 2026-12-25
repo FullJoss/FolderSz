@@ -11,10 +11,8 @@ static inline void drawScrollBar(Renderer* r, ListView* lv, int viewHeight, int 
     renderer_fill_rect(r, lv->sbTrack, IC_LV_TRACK);
 
     RectF sbThumb = get_thumb(lv);
-    renderer_fill_rect(r, sbThumb, IC_LV_THUMB);
-
-    if (lv->isDraggingScroll)
-        renderer_draw_rect(r, sbThumb, IC_LV_THUMB_DRAG, -1.0f);
+    ColorIndex color = lv->isDraggingScroll ? IC_LV_THUMB_DRAG : IC_LV_THUMB;
+    renderer_fill_rect(r, sbThumb, color);
 }
 
 static inline void drawHeaderTitle(Renderer* r, LV_Columns* columns, RectF bounds, int indexHover, int indexSort, bool isAscending) {

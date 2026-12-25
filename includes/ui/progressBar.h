@@ -1,4 +1,11 @@
 #pragma once
-#include "type.h"
+#include "geometry.h"
+#include "renderer.h"
 
-void PaintProgressBar(HDC hdc, ProgressBar* prBr);
+typedef struct {
+    wchar_t text[32];
+    RectF bounds;
+    float value;
+} ProgressBar;
+
+void progressBar_paint(ProgressBar* prBr, Renderer* renderer);

@@ -18,13 +18,12 @@ struct Window {
 	Worker* worker;
 	wchar_t* title;
 
-	RectF rdirty;
-
 	unsigned width;
 	unsigned height;
 	float dpi_coef;
 
 	bool mouse_track;
+	bool isActive;
 
 	WindowContext ctx;
 };

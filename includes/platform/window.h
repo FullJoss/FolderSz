@@ -4,9 +4,11 @@
 #include <wchar.h>
 
 Window* win_create(const wchar_t* title, unsigned width, unsigned height);
+Window* win_child_create(const wchar_t* title, unsigned width, unsigned height, Window* parent);
 
 int window_run(Window* window);
-void window_initialize(Window* pWin);
+void window_initialize(Window* window, Window* parent);
+void window_hide(Window* window);
 void window_invalidate(Window* window, RectF* rdirty);
 void window_beep(Window* window);
 void window_track_mouse_start(Window* window);

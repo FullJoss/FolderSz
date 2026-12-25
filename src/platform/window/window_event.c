@@ -1,19 +1,11 @@
 #include "window.h"
 #include "window/event.h"
-#include "cache/defs.h"
-#include "cache/io.h"
 #include "worker.h"
 
 static void dispatchActionResult(Window* window, ActionResult action);
 
 void win_on_create(Window* window) {
-    cache_io_load();
     window->worker = worker_create();
-    window->rdirty = (RectF){
-        0.0f, 0.0f,
-        (float)(window->width),
-        (float)(window->height)
-    };
 }
 void win_on_set_dpi(Window* window, int dpiX, int dpiY) {
 
@@ -122,18 +114,13 @@ void win_on_paint(Window* window) {
     renderer_begin_draw(window->renderer);
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        if (rectF_intersect(&window->rdirty, &comp->bounds))
-        {
-            comp_paint(comp, window->renderer);
-        }
+        comp_paint(comp, window->renderer);
     }
     renderer_end_draw(window->renderer);
 }
 
 void win_on_destroy(Window* window) {
-    if (window->worker && window->worker->state == WORKER_IDLE) {
-        cache_io_save();
-    }
+
 }
 
 
@@ -152,5 +139,8 @@ static void dispatchActionResult(Window* window, ActionResult action) {
     }
     if (action & ACT_RESULT_TRACK_MOUSE_STOP) {
         window_track_mouse_stop(window);
+    }
+    if (action & ACT_RESULT_WIN_HIDE) {
+        window_hide(window);
     }
 }

@@ -11,9 +11,17 @@
 #include <exdisp.h>
 #include <shlobj.h>
 #include "type.h"
-#include "choice_explorer.h"
+#include "vector.h"
 
-int Backend_GetOpenExplorers(ExplorerInfo* outList, int maxCapacity);
+typedef struct
+{
+    wchar_t chemin[MAX_PATH];
+    HWND hwndExplorateur;
+} ExplorerInfo;
+
+typedef Vec(ExplorerInfo) Vec_ExplorerInfo;
+
+Vec_ExplorerInfo Backend_GetOpenExplorers();
 SHELLEXECUTEINFOW GetShellExecInfo(HWND hwnd, wchar_t* filepath);
 wchar_t* Backend_ExctractFilePath(IShellItem* pItem);
 IShellItem* Backend_DeployDialogSelector(IFileOpenDialog* pDlg);

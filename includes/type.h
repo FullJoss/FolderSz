@@ -26,14 +26,6 @@ typedef struct {
     wchar_t text[MAX_PATH];
 } Label;
 
-typedef struct
-{
-    wchar_t chemin[MAX_PATH];
-    HWND hwndExplorateur;
-    HTHUMBNAIL hThumbnail;
-    HWND hwndPlaceholder;
-} ExplorerInfo;
-
 typedef struct {
     void* item;
 } RowListView;
@@ -60,12 +52,6 @@ typedef struct
 
 typedef Vec(ElementFile)  FileVec;
 typedef Vec(ElementFile*) FilePtrVec;
-
-typedef struct {
-    wchar_t text[32];
-    RECT bounds;
-    float value;
-} ProgressBar;
 
 typedef enum {
     THRD_TASK_IDLE,

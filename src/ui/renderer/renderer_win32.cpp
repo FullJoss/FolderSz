@@ -1,13 +1,16 @@
 #ifdef _WIN32
 #include "renderer.h"
 #include "renderer/win32/font.h"
+#include "hash/raw.h"
+
 #include <windows.h>
 #include <d2d1.h>
 #include <dwrite.h>
 #include <wincodec.h>
 #include <stdint.h>
 #include <cmath>
-#include "hash/raw.h"
+#include <commctrl.h>
+#pragma comment(lib, "comctl32.lib")
 
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dwrite.lib")
@@ -27,7 +30,6 @@ struct HashHICON {
     ID2D1Bitmap* pBmp;
 };
 
-static int dark_mode_on = 1;
 static PointF dpi = { 96.0f, 96.0f };
 static HashHICON* arr_hicon = NULL;
 static HIMAGELIST g_hImgList = NULL;
@@ -40,7 +42,7 @@ extern "C"
     static inline void FillVarColorLight(D2D1_COLOR_F* colors);
     static inline ID2D1Bitmap* get_HICON(Renderer* r, int indexIcon);
 
-    Renderer* renderer_create(void* handleWindow)
+    Renderer* renderer_create(void* handleWindow, bool activeDarkMode)
     {
         HWND hwnd = (HWND)handleWindow;
         if (!hwnd)
@@ -98,7 +100,7 @@ extern "C"
         if (FAILED(hr))
             goto error_init;
 
-        if (dark_mode_on == 1) {
+        if (activeDarkMode) {
             FillVarColorDark(renderer->colors);
         }
         else {
@@ -324,7 +326,7 @@ static inline void FillVarColorDark(D2D1_COLOR_F *colors) {
     colors[IC_LV_BORDER] = {43/255.0f, 43/255.0f, 43/255.0f, 1.0f};
     colors[IC_LV_TRACK] = {32/255.0f, 32/255.0f, 32/255.0f, 1.0f};
     colors[IC_LV_THUMB] = {74/255.0f, 74/255.0f, 74/255.0f, 1.0f};
-    colors[IC_LV_THUMB_DRAG] = {0/255.0f, 120/255.0f, 212/255.0f, 1.0f};
+    colors[IC_LV_THUMB_DRAG] = { 130 / 255.0f, 130 / 255.0f, 130 / 255.0f, 1.0f };
     colors[IC_LV_ROW_SELECT] = {45/255.0f, 45/255.0f, 45/255.0f, 1.0f};
     colors[IC_LV_ROW_SELECT_BORDER] = {0/255.0f, 125/255.0f, 237/255.0f, 1.0f};
     colors[IC_LV_ROW_HOVER] = {38/255.0f, 38/255.0f, 38/255.0f, 1.0f};
@@ -337,25 +339,25 @@ static inline void FillVarColorDark(D2D1_COLOR_F *colors) {
 
 static inline void FillVarColorLight(D2D1_COLOR_F* colors) {
     colors[IC_WINDOW_COLOR] = { 255 / 255.0f,  255 / 255.0f, 255 / 255.0f, 1.0f };
-    colors[IC_BTN_BACKGROUND] = { 245 / 255.0f, 245 / 255.0f, 247 / 255.0f };
-    colors[IC_BTN_HOVER] = {240/255.0f, 240/255.0f, 250/255.0f};
-    colors[IC_BTN_CLICK] = {225/255.0f, 225/255.0f, 230/255.0f};
-    colors[IC_BTN_BORDER] = {220/255.0f, 220/255.0f, 225/255.0f};
-    colors[IC_BTN_HOVER_BORDER] = {0/255.0f, 125/255.0f, 237/255.0f};
+    colors[IC_BTN_BACKGROUND] = { 245 / 255.0f, 245 / 255.0f, 247 / 255.0f, 1.0f };
+    colors[IC_BTN_HOVER] = { 240 / 255.0f, 240 / 255.0f, 250 / 255.0f, 1.0f };
+    colors[IC_BTN_CLICK] = { 225 / 255.0f, 225 / 255.0f, 230 / 255.0f, 1.0f };
+    colors[IC_BTN_BORDER] = { 220 / 255.0f, 220 / 255.0f, 225 / 255.0f, 1.0f };
+    colors[IC_BTN_HOVER_BORDER] = { 0 / 255.0f, 125 / 255.0f, 237 / 255.0f, 1.0f };
 
-    colors[IC_LV_BACKGROUND] = {255/255.0f, 255/255.0f, 255/255.0f};
-    colors[IC_LV_BORDER] = {225/255.0f, 225/255.0f, 230/255.0f};
-    colors[IC_LV_TRACK] = {245/255.0f, 245/255.0f, 247/255.0f};
-    colors[IC_LV_THUMB] = {200/255.0f, 200/255.0f, 205/255.0f};
-    colors[IC_LV_THUMB_DRAG] = {0/255.0f, 120/255.0f, 212/255.0f};
-    colors[IC_LV_ROW_SELECT] = {230/255.0f, 242/255.0f, 255/255.0f};
-    colors[IC_LV_ROW_SELECT_BORDER] = {0/255.0f, 125/255.0f, 237/255.0f};
-    colors[IC_LV_ROW_HOVER] = {245/255.0f, 247/255.0f, 250/255.0f};
-    colors[IC_LV_HEAD] = {245/255.0f, 245/255.0f, 247/255.0f};
-    colors[IC_LV_HEAD_HOVER] = {235/255.0f, 235/255.0f, 240/255.0f};
+    colors[IC_LV_BACKGROUND] = { 255 / 255.0f, 255 / 255.0f, 255 / 255.0f, 1.0f };
+    colors[IC_LV_BORDER] = { 225 / 255.0f, 225 / 255.0f, 230 / 255.0f, 1.0f };
+    colors[IC_LV_TRACK] = { 245 / 255.0f, 245 / 255.0f, 247 / 255.0f, 1.0f };
+    colors[IC_LV_THUMB] = { 200 / 255.0f, 200 / 255.0f, 205 / 255.0f, 1.0f };
+    colors[IC_LV_THUMB_DRAG] = { 0 / 255.0f, 120 / 255.0f, 212 / 255.0f, 1.0f };
+    colors[IC_LV_ROW_SELECT] = { 230 / 255.0f, 242 / 255.0f, 255 / 255.0f, 1.0f };
+    colors[IC_LV_ROW_SELECT_BORDER] = { 0 / 255.0f, 125 / 255.0f, 237 / 255.0f, 1.0f };
+    colors[IC_LV_ROW_HOVER] = { 245 / 255.0f, 247 / 255.0f, 250 / 255.0f, 1.0f };
+    colors[IC_LV_HEAD] = { 245 / 255.0f, 245 / 255.0f, 247 / 255.0f, 1.0f };
+    colors[IC_LV_HEAD_HOVER] = { 235 / 255.0f, 235 / 255.0f, 240 / 255.0f, 1.0f };
 
-    colors[IC_TEXT] = { 0.0f, 0.0f, 0.0f };
-    colors[IC_TEXT_MUTED] = { 88 / 255.0f, 97 / 255.0f, 102 / 255.0f };
+    colors[IC_TEXT] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    colors[IC_TEXT_MUTED] = { 88 / 255.0f, 97 / 255.0f, 102 / 255.0f, 1.0f };
 }
 
 #endif

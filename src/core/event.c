@@ -9,7 +9,7 @@
 #include "pch.h"
 #include "event.h"
 #include "dialog.h"
-#include "choice_explorer.h"
+#include "select_explorer.h"
 #include "components/listview/event.h"
 #include "window.h"
 
@@ -29,7 +29,7 @@ void event_open_dialog(Button* sender, WindowContext* context)
 
 void event_sync_explorer(Button* sender, WindowContext* context) {
     ListView* lv = context->ui.data[0];
-    if (CreateChoiceExplorer(context->window->handle, m_current_path, MAX_PATH))
+    if (select_explorer(context->window, m_current_path, MAX_PATH))
         StartScanFolder(context->window, m_current_path, lv);
     else
         messageBox_view(L"No Windows Explorer windows are open.");

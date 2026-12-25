@@ -151,15 +151,16 @@
     <ClCompile Include="src\core\event.c" />
     <ClCompile Include="src\core\feature.c" />
     <ClCompile Include="src\core\navigation.c" />
+    <ClCompile Include="src\core\select_explorer.c" />
     <ClCompile Include="src\core\tick.c" />
     <ClCompile Include="src\core\vector.c" />
     <ClCompile Include="src\main.c" />
     <ClCompile Include="src\pch.c" />
     <ClCompile Include="src\platform\backend.c" />
-    <ClCompile Include="src\platform\choice_explorer.c" />
     <ClCompile Include="src\platform\dialog_win32.c" />
     <ClCompile Include="src\platform\dpi.c" />
     <ClCompile Include="src\platform\hash\hash_fnv1a.c" />
+    <ClCompile Include="src\platform\win32\thumbnail_win32.c" />
     <ClCompile Include="src\platform\win32\window_win32.c" />
     <ClCompile Include="src\platform\win32\worker_win32.c" />
     <ClCompile Include="src\platform\window\window.c" />
@@ -175,7 +176,7 @@
     <ClCompile Include="src\ui\progressBar.c" />
     <ClCompile Include="src\ui\renderer\renderer_win32_font.cpp" />
     <ClCompile Include="src\ui\renderer\renderer_win32.cpp" />
-    <ClCompile Include="src\ui\theme.c" />
+    <ClCompile Include="src\ui\theme_win32.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="includes\core\cache.h" />
@@ -184,21 +185,23 @@
     <ClInclude Include="includes\core\event.h" />
     <ClInclude Include="includes\core\feature.h" />
     <ClInclude Include="includes\core\navigation.h" />
+    <ClInclude Include="includes\core\select_explorer.h" />
     <ClInclude Include="includes\core\tick.h" />
     <ClInclude Include="includes\core\vector.h" />
     <ClInclude Include="includes\pch.h" />
     <ClInclude Include="includes\platform\backend.h" />
-    <ClInclude Include="includes\platform\choice_explorer.h" />
     <ClInclude Include="includes\platform\dialog.h" />
     <ClInclude Include="includes\platform\dpi.h" />
     <ClInclude Include="includes\platform\hash\raw.h" />
     <ClInclude Include="includes\platform\hash\fnv1a.h" />
+    <ClInclude Include="includes\platform\thumbnail.h" />
     <ClInclude Include="includes\platform\window.h" />
     <ClInclude Include="includes\platform\window\defs.h" />
     <ClInclude Include="includes\platform\window\event.h" />
     <ClInclude Include="includes\platform\wnd.h" />
     <ClInclude Include="includes\platform\worker.h" />
     <ClInclude Include="includes\type.h" />
+    <ClInclude Include="includes\ui\color.h" />
     <ClInclude Include="includes\ui\components\base.h" />
     <ClInclude Include="includes\ui\components\button.h" />
     <ClInclude Include="includes\ui\components\listview\defs.h" />

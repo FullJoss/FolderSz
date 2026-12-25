@@ -5,12 +5,13 @@
 #include <windows.h>
 #include <stdint.h>
 #include <PathCch.h>
+#include <windowsx.h>
 
 #include <shellapi.h>
 
 static LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-void window_initialize(Window* pWin)
+void window_initialize(Window* pWin, Window* parent)
 {
     HINSTANCE hinstance = GetModuleHandle(NULL);
 
@@ -41,6 +42,8 @@ void window_initialize(Window* pWin)
     int g_Width = rc.right - rc.left;
     int g_Height = rc.bottom - rc.top;
 
+    HWND hwndParent = parent ? parent->handle : NULL;
+
     HWND temp = CreateWindowExW(
         dwExStyle,
         L"WINDOW_SIMPLE",
@@ -48,7 +51,7 @@ void window_initialize(Window* pWin)
         styleFixe,
         INITIAL_WINDOW_POS.x, INITIAL_WINDOW_POS.y,
         g_Width, g_Height,
-        NULL,
+        hwndParent,
         NULL,
         hinstance,
         pWin
@@ -56,7 +59,8 @@ void window_initialize(Window* pWin)
 
     if (!temp) return NULL;
 
-    SetTitleWindowTheme(temp);
+
+    set_window_theme(temp, is_dark_mode_on());
 
     pWin->handle = temp;
     pWin->dpi_coef = 96.0f / dpiTemp;
@@ -72,7 +76,7 @@ int window_run(Window* window) {
     ShowWindow(hwnd, SW_SHOWDEFAULT);
 
     MSG msg = { 0 };
-    while (GetMessage(&msg, NULL, 0, 0) > 0)
+    while (window->isActive && GetMessage(&msg, NULL, 0, 0) > 0)
     {
         TranslateMessage(&msg);
         DispatchMessage(&msg);
@@ -194,17 +198,15 @@ void window_invalidate(Window* window, RectF* rect) {
             (LONG)rect->right,
             (LONG)rect->bottom
         };
-        window->rdirty = rectF_union(&window->rdirty, rect);
         InvalidateRect(window->handle, &r, FALSE);
     }
-    else {
-        window->rdirty = (RectF){
-            0.0f, 0.0f, 
-            (float)window->width, 
-            (float)window->height 
-        };                     
+    else {                 
         InvalidateRect(window->handle, NULL, FALSE);
     }
+}
+
+void window_hide(Window* window) {
+    ShowWindow(window->handle, SW_HIDE);
 }
 
 void window_beep(Window* window) {

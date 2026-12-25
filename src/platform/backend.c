@@ -59,20 +59,21 @@ static BOOL GetExplorerPath(IWebBrowserApp* pBrowser, HWND hwnd, wchar_t* path, 
     return (path[0] != L'\0' && wcscmp(path, L" ") != 0);
 }
 
-int Backend_GetOpenExplorers(ExplorerInfo* outList, int maxCapacity) {
-    if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED))) return 0;
+Vec_ExplorerInfo Backend_GetOpenExplorers() {
+    Vec_ExplorerInfo vec = { 0 };
+
+    if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED))) return vec;
 
     IShellWindows* pSHWindows = NULL;
     if (FAILED(CoCreateInstance(&CLSID_ShellWindows, NULL, CLSCTX_ALL, &IID_IShellWindows, (void**)&pSHWindows))) {
         CoUninitialize();
-        return 0;
+        return vec;
     }
 
     long count = 0;
     pSHWindows->lpVtbl->get_Count(pSHWindows, &count);
-    int foundCount = 0;
 
-    for (long i = 0; i < count && foundCount < maxCapacity; i++) {
+    for (long i = 0; i < count; i++) {
         VARIANT v;
         VariantInit(&v);
         V_VT(&v) = VT_I4;
@@ -89,11 +90,10 @@ int Backend_GetOpenExplorers(ExplorerInfo* outList, int maxCapacity) {
             if (IsValidExplorerWindow(hwnd)) {
                 wchar_t path[MAX_PATH] = { 0 };
                 if (GetExplorerPath(pBrowser, hwnd, path, MAX_PATH)) {
-                    wcsncpy_s(outList[foundCount].chemin, MAX_PATH, path, _TRUNCATE);
-                    outList[foundCount].hwndExplorateur = hwnd;
-                    outList[foundCount].hThumbnail = NULL;
-                    outList[foundCount].hwndPlaceholder = NULL;
-                    foundCount++;
+                    VecGrow(&vec);
+                    ExplorerInfo* explr = VecLast(&vec);
+                    wcsncpy_s(explr->chemin, MAX_PATH, path, _TRUNCATE);
+                    explr->hwndExplorateur = hwnd;
                 }
             }
             SAFE_RELEASE(pBrowser);
@@ -103,7 +103,7 @@ int Backend_GetOpenExplorers(ExplorerInfo* outList, int maxCapacity) {
 
     SAFE_RELEASE(pSHWindows);
     CoUninitialize();
-    return foundCount;
+    return vec;
 }
 
 wchar_t* Backend_ExctractFilePath(IShellItem* pItem) {
