@@ -3,9 +3,9 @@
 #include "thumbnail.h"
 #include "vector.h"
 
-#define THMBNL_WIDTH 200.0f
-#define THMBNL_HEIGHT 200.0f
-#define GAP 10.0f
+#define THMBNL_WIDTH 240.0f
+#define THMBNL_HEIGHT 180.0f
+#define GAP 20.0f
 #define PADD 12.0f
 #define MAX_THMBNL_COLUMN 4
 
@@ -15,7 +15,7 @@ static Window* window = NULL;
 static Vec_Thumbnail vec_tmbnl = { 0 };
 static bool isWndOpen = true;
 
-static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, int count);
+static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, size_t count);
 static ActionResult clickThumbnailEvent(Thumbnail* self, WindowContext* ctx);
 
 bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
@@ -33,7 +33,7 @@ bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
         caluclateWinSize(&winW, &winH, explorers.count);
 
         if (!window) {
-            window = win_child_create(L"Select window manager", winW, winH, parent);
+            window = win_create(L"Select window manager", winW, winH);
             window->ctx.user_data = NULL;
         }
         else {
@@ -51,7 +51,7 @@ bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
         float x = PADD, y = PADD;
         for (size_t i = 0; i < explorers.count; i++) {
             vec_tmbnl.data[i] = thumbnail_create(
-                parent,
+                window,
                 explorers.data[i].hwndExplorateur,
                 explorers.data[i].chemin,
                 x, y, THMBNL_WIDTH, THMBNL_HEIGHT
@@ -86,7 +86,7 @@ static ActionResult clickThumbnailEvent(Thumbnail* self, WindowContext* ctx) {
     return ACT_RESULT_WIN_HIDE;
 }
 
-static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, int count) {
+static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, size_t count) {
     int nLine = (count + (MAX_THMBNL_COLUMN - 1)) / MAX_THMBNL_COLUMN;
     int nCol = min(count, MAX_THMBNL_COLUMN);
 

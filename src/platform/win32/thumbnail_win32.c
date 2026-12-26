@@ -1,18 +1,15 @@
 #ifdef _WIN32
 #include "thumbnail.h"
-#include "window.h"
 #include <Windows.h>
 #include <dwmapi.h>
 
-#define ID_MIGNATURE_BASE 6000
-
-static int m_cpt_thmbnl = 0;
+#define TEXT_SECTION_HEIGHT 30.0f // in DIPs
 
 static ActionResult on_thumbnail_click(Thumbnail* thmbnail, CompContext* ctx);
 static void on_thumbnail_paint(Thumbnail* thmbnail, Renderer* r);
-static inline void ShowThumbnailWindow(HWND hwndPopup, HWND explorer, Thumbnail* th);
+static inline void ShowThumbnailWindow(Window* dest, HWND explorer, Thumbnail* th);
 
-Thumbnail thumbnail_create(void* handleWnd, void* hexplorer, wchar_t* text, float x, float y, float width, float height) {
+Thumbnail thumbnail_create(Window* destination, void* hexplorer, wchar_t* text, float x, float y, float width, float height) {
     static VTableComponent vtbl = {
         .on_click_down = on_thumbnail_click,
         .on_paint = on_thumbnail_paint
@@ -25,17 +22,7 @@ Thumbnail thumbnail_create(void* handleWnd, void* hexplorer, wchar_t* text, floa
         .handle = NULL,
     };
 
-    HINSTANCE hInst = GetModuleHandle(NULL);
-
-    thmbnl.handle = CreateWindowExW(
-        0, L"STATIC", L"",
-        WS_CHILD | WS_VISIBLE | SS_NOTIFY | WM_NCHITTEST,
-        x, y, width, height, handleWnd, (HMENU)(INT_PTR)(ID_MIGNATURE_BASE + m_cpt_thmbnl), hInst, NULL);
-
-
-    ShowThumbnailWindow(handleWnd, hexplorer, &thmbnl);
-    
-    m_cpt_thmbnl++;
+    ShowThumbnailWindow(destination, hexplorer, &thmbnl);
 
     return thmbnl;
 }
@@ -44,15 +31,15 @@ void thumbnail_dispose(Thumbnail* thmbnail) {
     DwmUnregisterThumbnail(thmbnail->handle);
 }
 
-static inline void ShowThumbnailWindow(HWND hwndPopup, HWND explorer, Thumbnail* th)
+static inline void ShowThumbnailWindow(Window* dest, HWND explorer, Thumbnail* th)
 {
-    if (SUCCEEDED(DwmRegisterThumbnail(hwndPopup, explorer, &th->handle)))
+    if (SUCCEEDED(DwmRegisterThumbnail(dest->handle, explorer, &th->handle)))
     {
         RECT rc = {
-            th->b.bounds.left,
-            th->b.bounds.top,
-            th->b.bounds.right,
-            th->b.bounds.bottom
+            th->b.bounds.left / dest->dpi_coef,
+            th->b.bounds.top / dest->dpi_coef,
+            th->b.bounds.right / dest->dpi_coef,
+            (th->b.bounds.bottom - TEXT_SECTION_HEIGHT) / dest->dpi_coef
         };
         DWM_THUMBNAIL_PROPERTIES props = { 0 };
 
@@ -74,8 +61,13 @@ static ActionResult on_thumbnail_click(Thumbnail* thmbnail, CompContext* ctx) {
 
 static void on_thumbnail_paint(Thumbnail* thmbnail, Renderer* r) {
     if (thmbnail->b.state == COMP_STATE_HOVER) {
-        renderer_draw_rect(r, thmbnail->b.bounds, IC_LV_ROW_HOVER,1.0f);
+        renderer_draw_rect(r, thmbnail->b.bounds, IC_LV_ROW_HOVER, 2.0f);
     }
+
+    RectF boundsText = thmbnail->b.bounds;
+    boundsText.top = thmbnail->b.bounds.bottom - TEXT_SECTION_HEIGHT;
+    
+    renderer_text(r, thmbnail->text, boundsText, IC_TEXT);
 }
 
 #endif
