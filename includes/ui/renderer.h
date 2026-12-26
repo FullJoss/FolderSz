@@ -19,7 +19,7 @@ extern "C" {
 	void renderer_draw_arrow(Renderer* renderer, float xCenter, float yCenter, bool ascending, ColorIndex color);
 	PointF renderer_get_dpi();
 
-	void renderer_set_limit(Renderer* renderer, RectF r);
+	void renderer_resize(Renderer* renderer, unsigned w, unsigned h);
 	void renderer_clip_rect_push(Renderer* renderer, RectF rect);
 	void renderer_clip_rect_pop(Renderer* renderer);
 #ifdef __cplusplus

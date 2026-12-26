@@ -2,6 +2,7 @@
 #include "window.h"
 #include "window/event.h"
 #include "theme.h"
+#include "renderer.h"
 #include <windows.h>
 #include <stdint.h>
 #include <PathCch.h>
@@ -66,7 +67,7 @@ void window_initialize(Window* pWin, Window* parent)
     pWin->dpi_coef = 96.0f / dpiTemp;
 }
 
-int window_run(Window* window) {
+int window_run(Window* window, bool* shouldRun) {
     HWND hwnd = window->handle;
     if (hwnd == NULL)
     {
@@ -76,7 +77,7 @@ int window_run(Window* window) {
     ShowWindow(hwnd, SW_SHOWDEFAULT);
 
     MSG msg = { 0 };
-    while (window->isActive && GetMessage(&msg, NULL, 0, 0) > 0)
+    while ((shouldRun == NULL || *shouldRun) && GetMessage(&msg, NULL, 0, 0) > 0)
     {
         TranslateMessage(&msg);
         DispatchMessage(&msg);
@@ -240,6 +241,26 @@ bool window_execute_file(Window* window, wchar_t* filepath) {
     sei.nShow = SW_SHOWNORMAL;
 
     return ShellExecuteExW(&sei);
+}
+
+
+void window_resize(Window* window, unsigned w, unsigned h) {
+    DWORD styleFixe = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
+
+    UINT dpiTemp = GetDpiForSystem();
+    LONG width = w / window->dpi_coef;
+    LONG height = h / window->dpi_coef;
+
+    RECT rc = { 0, 0, width, height };
+    DWORD dwExStyle = 0;
+
+    AdjustWindowRectEx(&rc, styleFixe, FALSE, dwExStyle);
+
+    int g_Width = rc.right - rc.left;
+    int g_Height = rc.bottom - rc.top;
+
+    SetWindowPos(window->handle, NULL, 0, 0, g_Width, g_Height, SWP_NOMOVE | SWP_NOZORDER);
+    renderer_resize(window->renderer, width, height);
 }
 
 #endif

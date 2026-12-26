@@ -212,6 +212,11 @@ error_init:
         renderer->target->DrawBitmap(icon, &rectF, 1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
     }
 
+    void renderer_resize(Renderer* renderer, unsigned w, unsigned h) {
+        D2D1_SIZE_U size = { w, h };
+        renderer->target->Resize(size);
+    }
+
     void renderer_draw_arrow(
         Renderer* r,
         float centerX,   // Centre horizontal de la colonne

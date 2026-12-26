@@ -23,7 +23,6 @@ struct Window {
 	float dpi_coef;
 
 	bool mouse_track;
-	bool isActive;
 
 	WindowContext ctx;
 };

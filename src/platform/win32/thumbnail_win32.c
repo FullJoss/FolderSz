@@ -19,7 +19,7 @@ Thumbnail thumbnail_create(void* handleWnd, void* hexplorer, wchar_t* text, floa
     };
     
     Thumbnail thmbnl = {
-        .b.bounds = { x, y, x + width, y + width },
+        .b.bounds = { x, y, x + width, y + height },
         .b.vtbl = &vtbl,
         .text = text,
         .handle = NULL,

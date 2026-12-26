@@ -1,4 +1,5 @@
 #include "window.h"
+#include "theme.h"
 
 Window* win_create(const wchar_t* title, unsigned width, unsigned height) {
 	return win_child_create(title, width, height, NULL);
@@ -12,9 +13,12 @@ Window* win_child_create(const wchar_t* title, unsigned width, unsigned height, 
 	pWin->width = width;
 	pWin->height = height;
 	pWin->ctx.window = pWin;
-	pWin->isActive = true;
 
 	window_initialize(pWin, parent);
+
+	bool darkmode = is_dark_mode_on();
+	sync_color_theme(darkmode);
+	pWin->renderer = renderer_create(pWin->handle, darkmode);
 
 	return pWin;
 }

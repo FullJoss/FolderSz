@@ -9,7 +9,6 @@
 #include "pch.h"
 #include "dpi.h"
 #include "wnd.h"
-#include "choice_explorer.h"
 #include "dialog.h"
 #include "feature.h"
 #include "event.h"
@@ -47,13 +46,8 @@ int main()
     force_sharp_window();
     cache_io_load();
 
-    bool darkmode = is_dark_mode_on();
-    sync_color_theme(darkmode);
-
     Window* window = win_create(L"FolderSz", WIN_WIDTH, WIN_HEIGHT);
     mainHwnd = (HWND)(window->handle);
-    Renderer* rd2d1 = renderer_create(mainHwnd, darkmode);
-    window->renderer = rd2d1;
 
     AppGUI ui = { 0 };
     window_add(window, &ui.listview);
@@ -87,7 +81,7 @@ int main()
     event_sync_explorer(&ui.btn_sync_path, &window->ctx);
 
 
-    int code = window_run(window);
+    int code = window_run(window, NULL);
 
     if (window->worker && window->worker->state == WORKER_IDLE) {
         cache_io_save();

@@ -3,8 +3,8 @@
 #include "thumbnail.h"
 #include "vector.h"
 
-#define THMBNL_WIDTH 40.0f
-#define THMBNL_HEIGHT 38.0f
+#define THMBNL_WIDTH 200.0f
+#define THMBNL_HEIGHT 200.0f
 #define GAP 10.0f
 #define PADD 12.0f
 #define MAX_THMBNL_COLUMN 4
@@ -13,8 +13,9 @@ typedef Vec(Thumbnail) Vec_Thumbnail;
 
 static Window* window = NULL;
 static Vec_Thumbnail vec_tmbnl = { 0 };
+static bool isWndOpen = true;
 
-static void caluclateWinSize(float* pWinW, float* pWinH, int count);
+static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, int count);
 static ActionResult clickThumbnailEvent(Thumbnail* self, WindowContext* ctx);
 
 bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
@@ -28,13 +29,18 @@ bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
         return true;
     default:
     {
-        float winW, winH;
+        unsigned winW, winH;
         caluclateWinSize(&winW, &winH, explorers.count);
 
         if (!window) {
             window = win_child_create(L"Select window manager", winW, winH, parent);
-            window->renderer = parent->renderer;
             window->ctx.user_data = NULL;
+        }
+        else {
+            isWndOpen = true;
+            window_resize(window, winW, winH);
+            ShowWindow(window->handle, SW_SHOW);
+            window->ctx.ui.count = 0;
         }
 
         if (vec_tmbnl.capacity < explorers.count ) {
@@ -62,7 +68,7 @@ bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
             }
         }
 
-        window_run(window);
+        window_run(window, &isWndOpen);
 
         if (window->ctx.user_data != NULL) {
             wcsncpy_s(outPath, maxLen, window->ctx.user_data, _TRUNCATE);
@@ -75,15 +81,15 @@ bool select_explorer(Window* parent, wchar_t* outPath, unsigned maxLen) {
 
 static ActionResult clickThumbnailEvent(Thumbnail* self, WindowContext* ctx) {
     ctx->user_data = self->text;
-    ctx->window->isActive = false;
+    isWndOpen = false;
 
     return ACT_RESULT_WIN_HIDE;
 }
 
-static void caluclateWinSize(float* pWinW, float* pWinH, int count) {
+static void caluclateWinSize(unsigned* pWinW, unsigned* pWinH, int count) {
     int nLine = (count + (MAX_THMBNL_COLUMN - 1)) / MAX_THMBNL_COLUMN;
     int nCol = min(count, MAX_THMBNL_COLUMN);
 
-    *pWinW = (nLine * THMBNL_WIDTH + (nLine - 1) * GAP) + PADD * 2;
-    *pWinH = (nCol * THMBNL_HEIGHT + (nLine - 1) * GAP) + PADD * 2;
+    *pWinW = (nCol * THMBNL_WIDTH + (nCol - 1) * GAP) + PADD * 2;
+    *pWinH = (nLine * THMBNL_HEIGHT + (nLine - 1) * GAP) + PADD * 2;
 }
