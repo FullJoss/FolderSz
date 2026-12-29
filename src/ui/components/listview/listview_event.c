@@ -13,15 +13,15 @@ static ActionResult listview_on_key_down(ListView* lv, CompContext* ctx);
 
 ListView listview_create(LV_Column* column, size_t column_count, size_t sizeItem, CallbackDrawLVItem funcDrawItem) {
     static VTableComponent vtbl = {
-        listview_on_mouse_left_down,
-        listview_on_mouse_left_up,
-        listview_on_mouse_dbl_click,
-        listview_on_mouse_move,
-        NULL,
-        listview_on_mouse_out,
-        listview_on_mouse_wheel,
-        listview_on_key_down,
-        listview_draw
+        .on_click_down = listview_on_mouse_left_down,
+        .on_click_up = listview_on_mouse_left_up,
+        .on_dbl_click = listview_on_mouse_dbl_click,
+        .on_key_down = listview_on_key_down,
+        .on_mouse_in = NULL,
+        .on_mouse_move = listview_on_mouse_move,
+        .on_mouse_out = listview_on_mouse_out,
+        .on_mouse_wheel = listview_on_mouse_wheel,
+        .on_paint = listview_draw
     };
 
     ListView lv = { 0 };
@@ -152,6 +152,7 @@ static ActionResult listview_on_mouse_move(ListView* lv, CompContext* ctx) {
 static ActionResult listview_on_mouse_out(ListView* lv, CompContext* ctx) {
     lv->rows.idx_hover = -1;
     lv->columns.idx_hover = -1;
+    return ACT_RESULT_NOTHING;
 }
 
 static ActionResult listview_on_mouse_wheel(ListView* lv, CompContext* ctx) {

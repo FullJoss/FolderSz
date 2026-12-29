@@ -25,7 +25,12 @@ void win_on_mouse_move(Window* window, PointF mouse) {
 
     for (size_t i = 0; i < window->ctx.ui.count; i++) {
         Component* comp = window->ctx.ui.data[i];
-        actionList |= comp_mouse_move(comp, &ctx);
+        ActionResult request = comp_mouse_move(comp, &ctx);
+        if (request & (ACT_RESULT_WIN_HIDE | ACT_RESULT_PLAY_SONG_BEEP))
+        {
+            OutputDebugStringW("Something wen't wrong");
+        }
+        actionList |= request;
     }
 
     dispatchActionResult(window, actionList);

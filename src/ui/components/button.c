@@ -10,15 +10,9 @@ void btn_draw(Button* button, Renderer* renderer);
 
 Button btn_create(const wchar_t* name, ButtonEvent event) {
 	static VTableComponent g_btn_vtbl = {
-		btn_click_left,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		btn_key_down,
-		btn_draw
+		.on_click_down = btn_click_left,
+		.on_key_down = btn_key_down,
+		.on_paint = btn_draw
 	};
 	
 	Button btn = { 0 };
